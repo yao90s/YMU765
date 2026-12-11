@@ -1,0 +1,3 @@
+Rebooted into external Flash (VTOR=0x70000000); chip and player startup checks passed at 48015 Hz.
+/sdcard/opna/ed3/23 Lodi.vgm from TF: result=0, writes=27577, time=62296 ms, output=49688 Hz, chip errors=0
+Playback finished and the external-Flash player returned to idle.

@@ -1,0 +1,19 @@
+Application: 384736 bytes, SHA-256 29a2bcfeafbd87cd01a2845051798365674e9911e7919cdd074502c1a3040be0
+Sector range: 0x70000000-0x7005ffff; official 64 MiB Winbond FLM
+WARNING:pyocd.coresight.rom_table:Invalid coresight component, cidr=0x0
+ERROR:pyocd.coresight.rom_table:Error attempting to probe CoreSight component referenced by ROM table entry #5: Memory transfer fault (read) @ 0xe00f0fd0-0xe00f0fff
+Existing external app entry 0x70000408; internal boot SHA-256 8990cfd56e08375d1d7f59f5773f1ce858c63e8a143ed0d5f1f4de94e82bfd30
+Loader starts from reset catch at 0x08000414; DTCM scratch 0x20002edc.
+Erased application sector 0x70000000
+Programmed application sector 0x70000000
+Erased application sector 0x70010000
+Programmed application sector 0x70010000
+Erased application sector 0x70020000
+Programmed application sector 0x70020000
+Erased application sector 0x70030000
+Programmed application sector 0x70030000
+Erased application sector 0x70040000
+Programmed application sector 0x70040000
+Erased application sector 0x70050000
+Programmed application sector 0x70050000
+Post-reset XIP readback matches all application bytes. Bootloader and following sector match backup.

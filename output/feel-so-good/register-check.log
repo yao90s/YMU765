@@ -1,0 +1,6 @@
+Passed held-note modulation and nonuniform carrier TL without extra attacks.
+Passed split FM3 multiplier adjustment around an aliased carrier.
+Passed FM key-on setup window across short VGM waits.
+Passed six concurrent ALG 5 channels, RAM layout, live gain and FM3 routing.
+Passed shared noise, periods 0/1/2/4, mixed gate and OPNA FM latches.
+Passed OPNA ALG 6 MULT 10:11 compensation, original carrier pitch and feedback, key-off, legacy routes and FM3 transitions.

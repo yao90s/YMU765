@@ -6,13 +6,33 @@ ART-Pi2 当前 Flash 版识别 VGM 头的 YM2203、YM2608 时钟和 `0x55`、`0x
 
 | 声源 | 实现 |
 | --- | --- |
-| FM | YM2203 三轨，YM2608 六轨。转译 FNUM／BLOCK、倍频、失谐、反馈、总电平、包络和按键，YM2608 还转译左右声像。算法 5 使用两个 MA-5 FM 槽实现三条调制支路，算法 2／3 仍使用近似连接。 |
+| FM | YM2203 三轨，YM2608 六轨。转译 FNUM／BLOCK、倍频、失谐、反馈、总电平、包络和按键，YM2608 还转译左右声像。算法 5 使用两个 MA-5 FM 槽实现三条调制支路，OPNA 算法 6 的 10:11 倍频支路和 13 倍直达载波分别用独立 FM 槽补偿。算法 2／3 仍使用近似连接。 |
 | 第 3 通道分频 | 按原算法区分载波与调制算子。载波保持各自的音高，调制频率按 MA-5 可用倍频近似。 |
 | SSG | 三路波表方波、共享噪声及共享包络。方波与噪声同时打开时使用门控波表，包络随 VGM 事件更新。PCM8 波表幅度参数为 ±101。 |
 | OPNA 节奏 | 六路均使用 MA-5 波表。边鼓读取波表 RAM 中的 PC-98 YM2608 样本，其余五路使用 ROM，转译节奏电平、左右声像和强制消音。 |
 | OPNA ADPCM-B | 支持 VGM `0x81` Delta-T 采样块及 YM2608 外部存储回放。转译起止地址、循环和复位，按 VGM 时间更新 Delta-N 速率、音量和左右声像。 |
 
 目前的转译范围未包含 ADPCM CPU 直送、录音、外部 RAM 写入命令、硬件 LFO、CSM 定时器触发、FM 算子 SSG-EG 和双芯片。 [MA-5 音色手册](https://manuals.plus/m/66bfe529849a714a1d213edf827619a5c58de8170e50de271d0a9ea7e8cb2892.pdf#page=62) · [转译代码](../applications/opnma5.c)
+
+## Feel So Good 的 FM 鼓音补偿
+
+`/sdcard/opna/ed3/09 Feel So Good.vgm` 中最明显的差异来自 FM2 的算法 6 鼓音，第一次约在 0.50 秒。MA-5 的倍频 10 和 11 为同一档。新版在普通 OPNA 算法 6 的 10:11 调制支路使用独立 FM 槽，以 1.10 倍的槽音高还原载波倍频，调制算子用 9 倍档近似原倍频。另外两个直接载波继续使用原基准音高。FM3 独立频率模式继续使用既有转译，切换时会清理另一模式使用的槽。 [转译代码](../applications/opnma5.c)
+
+实板试听用 26% 播放音量录制。起音频带占比差之和的中位数从 78.8 降至 11.4 个百分点，鼓尾仍长于 YM2608 软件参考。2026-12-11 烧录沿用了确认过的 RAM 试听音色。主机对照上一版验证 175 个文件的内存和流式播放，返回值、时长、写入数、采样率和 PCM 传输计数均一致。 混音 A/B录音（本地归档） · FM2 对照录音（本地归档） · [频带测量](../../output/feel-so-good/FM2-measurements.csv) · [寄存器检查](../../output/feel-so-good/register-check.log) · [逐曲回归](../../output/feel-so-good/flash-host-regression.csv)
+
+复位后从外部 Flash 启动，完整播放 TF 卡上的《Feel So Good》75.620 秒，以 49,688 Hz 输出，共 32,985 次 VGM 写入，YMU765 通信错误为 0。播放结束后回到待机。 [当时的 Flash 版](../README.md#2026-12-11-feel-so-good-鼓音版) · [点播日志](../build/opna-fm2-feel-flash-playback.log)
+
+## Lodi 的 FM 载波倍频补偿
+
+`/sdcard/opna/ed3/23 Lodi.vgm` 的 FM2 有一套算法 6 音色，约在 0.453 秒首次触发。四个算子的倍频为 10、12、13、8。MA-5 的 13 倍档实际输出 12 倍。新版把第三个算子放到独立 FM 槽，将该槽的基准音高乘 13/12，其他算子保持原基准音高。槽位冲突时优先保留《Feel So Good》已验证的 10:11 补偿。 [转译代码](../applications/opnma5.c)
+
+听过 RAM 版后已确认采用。主机检查验证了槽位分配、补偿音高、按键释放和优先顺序，并比较了 175 个 VGM 的内存及流式播放。返回值、写入数、时长、输出采样率和 PCM 传输计数均与此前的《Feel So Good》Flash 版一致。正式镜像构建为 0 错误、0 警告。 混音 A/B 与分轨录音（本地归档） · [寄存器检查](../../output/lodi/register-check.log) · [逐曲回归](../../output/lodi/next-host-regression.csv)
+
+2026-12-11 烧录后完整读回 384,736 字节，与镜像逐字节一致。ART-Pi2 从外部 Flash 启动并完整播放 TF 卡上的《Lodi》62.296 秒，共 27,577 次 VGM 写入，YMU765 通信错误为 0，播完回到待机。两首 TOM 的试验未纳入本版。 [当前 Flash 版](../README.md#当前-flash-版) · [播放日志](../build/opna-lodi-flash-playback.log)
+
+## SSG 保留波表合成
+
+SSG 继续使用 MA-5 的 WVT。三路 SSG 共享噪声发生器和音量包络。方波与噪声同时开启时，现有实现按 SSG 的逻辑门控合成波表。纯方波可以用 FM 声部输出，但会占用 OPN／OPNA 四算子音色及 FM3 分频所用的 FM 槽，也无法单靠 FM 反馈重现共享噪声门控。本版维持原先的波表合成、音量和槽位分配。
 
 ## Misty Blue 与 ADPCM-B
 

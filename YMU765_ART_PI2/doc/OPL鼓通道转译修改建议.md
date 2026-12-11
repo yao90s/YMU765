@@ -12,7 +12,7 @@ VGM 的 YM3812／YMF262 节奏键使用本文的转译。标准 MIDI 由乐谱�
 
 共享驱动采用经 `mixed` RAM 版验证的新踩镲曲线。参考 TL 22 对应 `0x5C`，重击 TL 14、TL 4 对应 `0x64`、`0x74`。军鼓采用原曲线，参考 TL 18 对应 `0x5C`，并使用原 `ymu_wt_note_off` 释放。单击和 `cdp_001` 的双曲线 A/B 是早期测量，最后选定的组合另做了实板单击读回。 RAM 版与读回（本地归档）
 
-ART-Pi2 当前的 OPNA ADPCM-B +20% Flash 版沿用这组 OPL 的 HH、SD 设置、低相位比 CY 双音色及 SD 采样终点的静音字节。OPNA 节奏另走 MA-5 波表，RIM 边鼓使用 RAM 样本，其余五路使用 ROM。 [CY 实测](../README.md#cy-顶镲双音色试听ram) · [OPNA 边鼓映射](OPN与OPNA寄存器转译.md#白发魔女-opna-边鼓音色修复) · [当前 Flash 版](../README.md#当前-flash-版)
+ART-Pi2 当前的 Flash 版沿用这组 OPL 的 HH、SD 设置、低相位比 CY 双音色及 SD 采样终点的静音字节。OPNA 节奏另走 MA-5 波表，RIM 边鼓使用 RAM 样本，其余五路使用 ROM。 [CY 实测](../README.md#cy-顶镲双音色试听ram) · [OPNA 边鼓映射](OPN与OPNA寄存器转译.md#白发魔女-opna-边鼓音色修复) · [当前 Flash 版](../README.md#当前-flash-版)
 
 ## `MUSIC_09` 军鼓短促声
 

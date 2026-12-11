@@ -1,0 +1,15 @@
+Application: 384352 bytes, SHA-256 ffc307a3227334729daa3b01c89780c548ce7be781600c59debe82e0aaeff014
+Sector range: 0x70000000-0x7005ffff; official 64 MiB Winbond FLM
+Erased application sector 0x70000000
+Programmed application sector 0x70000000
+Erased application sector 0x70010000
+Programmed application sector 0x70010000
+Erased application sector 0x70020000
+Programmed application sector 0x70020000
+Erased application sector 0x70030000
+Programmed application sector 0x70030000
+Erased application sector 0x70040000
+Programmed application sector 0x70040000
+Erased application sector 0x70050000
+Programmed application sector 0x70050000
+Post-reset XIP readback matches all application bytes. Bootloader and following sector match backup.

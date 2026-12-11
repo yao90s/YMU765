@@ -60,6 +60,8 @@ YM3526 沿用 OPL2 的 FM 和鼓组映射，并固定使用正弦波。双 YM381
 
 当前 Flash 版可从 TF 卡点播单芯片 YM2203 和 YM2608 的 VGM。FM 和 SSG 由 MA-5 硬件发声。OPNA 的 RIM 边鼓从波表 RAM 播放 PC-98 YM2608 样本，其余五路节奏使用 MA-5 ROM 波表。对于 `OPNA_VGM` 中的 `.vgz`，先解包成 `.vgm`。 [转译范围、解包命令与验证](doc/OPN与OPNA寄存器转译.md) · [两首白发魔女曲目的边鼓对照](doc/OPN与OPNA寄存器转译.md#白发魔女-opna-边鼓音色修复)
 
+已确认《Feel So Good》的 10:11 倍频和《Lodi》的 13 倍载波补偿。SSG 继续使用 WVT，保留共享噪声与方波门控。 [Feel So Good](doc/OPN与OPNA寄存器转译.md#feel-so-good-的-fm-鼓音补偿) · [Lodi](doc/OPN与OPNA寄存器转译.md#lodi-的-fm-载波倍频补偿) · [SSG](doc/OPN与OPNA寄存器转译.md#ssg-保留波表合成)
+
 当前 Flash 版支持 OPNA ADPCM-B，采用试听确认的 1.20 倍增益。STM32 解码 VGM 内嵌的 Delta-T 采样，经 MA-5 的两个 PCM 流声部播放，并与同一芯片合成的 FM、SSG 和节奏混音。已验证的《Misty Blue》曲集位于 `/sdcard/opna/misty-blue`。 [Misty Blue 用法与验证](doc/OPN与OPNA寄存器转译.md#misty-blue-与-adpcm-b)
 
 以 `03 Opening 2.vgm` 的分轨为参考，修正了 SSG 方波与噪声的门控，并分别校准 OPN 和 OPNA 的 FM 电平。 [实板测量与录音](doc/OPN与OPNA寄存器转译.md#opening-2-对照与-ssg-噪声修正)
@@ -126,6 +128,32 @@ FM 音高和波表鼓速率按实际采样率补偿。MID 和 MMF 起播前设�
 3. 经 `USB-DBG` 接 RT-Thread 串口（UART4，115200 8N1），复位后先看 `YMU765 READBACK PASS: PLL=0d/43` 和 `sample rate=48015 Hz`，再听四个短音。若读回失败，固件打印 `rc`、`status` 和错误计数，然后重新把 YMU765 保持在复位。先核对供电、14.31 MHz 时钟、`/RST` 和数据线的位序，再量 `/CS`、`/RD`、`/WR`。
 
 ## 当前 Flash 版
+
+2026-12-11 烧录《Lodi》试听确认的 FM 倍频补偿。该版保留《Feel So Good》的补偿，以及 ADPCM-B 1.20 倍增益。《Badot》和《Another Story of Heroes》的 TOM 沿用原参数，SSG 继续使用 WVT。 [补偿说明与试听](doc/OPN与OPNA寄存器转译.md#lodi-的-fm-载波倍频补偿) · [构建日志](build/opna-lodi-next-build.log)
+
+| 项目 | 记录 |
+| --- | --- |
+| 已烧录镜像大小 | 384,736 字节 |
+| SHA-256 | `29a2bcfeafbd87cd01a2845051798365674e9911e7919cdd074502c1a3040be0` |
+| 烧录与读回 | 写入 `0x70000000–0x7005FFFF` 应用区。复位后逐字节读回一致，内部 Bootloader 和相邻扇区与备份一致。 |
+| 重启与 TF 卡 | 从 `VTOR=0x70000000` 启动，完整播放《Lodi》62.296 秒，共 27,577 次 VGM 写入，输出 49,688 Hz，YMU765 通信错误为 0，播完回到待机。 [Flash 点播日志](build/opna-lodi-flash-playback.log) |
+
+已烧录镜像与烧录前备份（本地归档） · [烧录读回日志](build/opna-lodi-flash-program.log)
+
+### 2026-12-11 Feel So Good 鼓音版
+
+2026-12-11 烧录《Feel So Good》试听确认的 OPNA FM 鼓音补偿。该版沿用 OPNA ADPCM-B 1.20 倍增益，包络和鼓尾沿用试听版。Arm Compiler 6.16 构建为 0 错误、0 警告。 [音色对照与回归](doc/OPN与OPNA寄存器转译.md#feel-so-good-的-fm-鼓音补偿) · [构建日志](build/opna-fm2-feel-build.log)
+
+| 项目 | 记录 |
+| --- | --- |
+| 已烧录镜像大小 | 384,352 字节 |
+| SHA-256 | `ffc307a3227334729daa3b01c89780c548ce7be781600c59debe82e0aaeff014` |
+| 烧录与读回 | 用 BSP 的 Winbond 64 MiB FLM 写入 `0x70000000–0x7005FFFF` 应用区。复位后逐字节读回一致。内部 Bootloader 和相邻扇区通过备份校验。 |
+| 重启与 TF 卡 | 从 `VTOR=0x70000000` 启动，完整播放《Feel So Good》75.620 秒，共 32,985 次 VGM 写入，YMU765 通信错误为 0，播完回到待机。 [Flash 点播日志](build/opna-fm2-feel-flash-playback.log) |
+
+已烧录镜像（本地归档） · 烧录前备份（本地归档） · [烧录读回日志](build/opna-fm2-feel-flash-program.log)
+
+### 2026-12-10 OPNA ADPCM-B 增益版
 
 2026-12-10 烧录试听确认的 OPNA ADPCM-B +20% 版。Arm Compiler 6.16 构建为 0 错误、0 警告。 构建日志（本地归档）
 

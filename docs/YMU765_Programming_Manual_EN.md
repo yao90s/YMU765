@@ -345,8 +345,8 @@ The VGM player schedules 44,100 VGM timing samples per second. The STM32 transla
 | Source | Implementation on MA-5 |
 | --- | --- |
 | OPL / OPL2 / OPL3 FM | Translate FNUM, BLOCK, envelopes, and connections. OPL3 four-operator pairs use FM16. Pure two-operator playback can use FM32. Some percussion voices use reference samples. |
-| YM2203 / YM2608 FM | Translate frequency, operator, envelope, key, and OPNA pan settings. Some algorithms use approximate connections or several slots. |
-| OPN / OPNA SSG | Play square and noise wavetables in ordinary WT mode. The STM32 tracks shared noise and envelope state. |
+| YM2203 / YM2608 FM | Map registers to FM slots. OPNA algorithm 6 corrects the [10:11 pair](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#feel-so-good-的-fm-鼓音补偿) and the [13× carrier](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#lodi-的-fm-载波倍频补偿). |
+| OPN / OPNA SSG | WVT keeps the square wave and noise gating. The STM32 tracks shared noise and envelopes. |
 | OPNA six-part rhythm | Use a RAM sample for the rim shot and ROM wavetables for the other five voices. |
 | OPNA ADPCM-B | Load YM2608 samples from VGM `0x81` data blocks. The STM32 emulates the Delta-T playback registers, decodes the samples, and feeds PCM16 to the MA-5 left and right streams. |
 

@@ -18,6 +18,8 @@ The programming manual is available in English and Simplified Chinese. The other
 | [OPN and OPNA register translation](YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md) · [OPL percussion](YMU765_ART_PI2/doc/OPL鼓通道转译修改建议.md) | Implementation and limitations of FM, wavetable synthesis, percussion, and YM2608 ADPCM-B. |
 | [AL and HV hardware tests](YMU765_ART_PI2/doc/AL与HV实板验证.md) · [ADPCM-B test data](output/opn-adpcm/) | Filter envelopes, speech parameters, host-side regression tests, and hardware measurements. |
 
+The current ART-Pi2 firmware includes the FM drum corrections for *Feel So Good* and *Lodi*. After reboot, the board played all 62.296 seconds of *Lodi* from microSD with zero YMU765 communication errors. SSG still uses wavetable synthesis. [Current Flash build](YMU765_ART_PI2/README.md#当前-flash-版) · [Lodi correction and test results](YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#lodi-的-fm-载波倍频补偿)
+
 For the *Misty Blue* VGM set, the STM32 decodes OPNA ADPCM-B and sends stereo 16-bit PCM to the YMU765 for playback. The firmware tested in Flash applies **1.20× gain** to that signal. In the test, the board played all 43.720 seconds of *Broken Beats* from microSD and processed 4,373 VGM register writes with zero YMU765 communication errors. [Flash playback test log](YMU765_ART_PI2/build/opn-adpcm-gain20-flash-playback.log)
 
 ## Hardware photos

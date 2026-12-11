@@ -280,9 +280,27 @@ static ymu_status_t flush_fm(unsigned channel)
     const unsigned alg = connection & 7u;
     const uint16_t frequency = opn.frequency[channel];
     const bool separate_carriers = split && alg >= 4u;
-    const uint8_t main_keys = separate_carriers ? 0u : alg == 5u ? keys & 6u : keys;
+    /* MA-5 aliases MULT 11 to 10. In OPNA ALG 6 the OP1->OP2 pair
+       can use its own pitch without retuning the two direct carriers. */
+    const bool tune_pair = opn.opna && alg == 6u && !split && (keys & 3u) == 3u &&
+                           (regs[0x30u + local] & 15u) == 10u &&
+                           (regs[0x38u + local] & 15u) == 11u;
+    /* MULT 13 shares the MA-5 MULT 12 setting. OP3 is a direct
+       carrier in ALG 6, so it can use the spare slot at 13/12 pitch. */
+    const bool tune_third = opn.opna && alg == 6u && !split && !tune_pair && (keys & 4u) &&
+                            (regs[0x34u + local] & 15u) == 13u;
+    const uint8_t main_keys = separate_carriers ? 0u : alg == 5u ? keys & 6u :
+                              tune_pair ? keys & 3u : tune_third ? keys & 11u : keys;
     ymu_status_t rc;
-    if (main_keys) {
+    if (tune_pair) {
+        uint8_t patch[PATCH_BYTES] = {0x79u, 0u};
+        operator_patch(patch + 2u, regs, local, 0u, feedback, true);
+        operator_patch(patch + 9u, regs, local, 1u, feedback, true);
+        /* At 11/10 of the base pitch, MULT 9 gives 9.9 for the modulator. */
+        patch[7] = (uint8_t)((9u << 4) | (patch[7] & 7u));
+        const uint16_t pitch = fm_scaled_pitch(frequency, 11u, 10u);
+        rc = apply_fm(channel, channel, main_keys, pitch, patch, (restart & main_keys) != 0u);
+    } else if (main_keys) {
         const uint8_t *order = alg == 3u || alg == 6u ? rotate : alg == 5u ? algorithm5 : NULL;
         uint8_t patch[PATCH_BYTES] = {0x79u, algorithm[alg]};
         const unsigned multiple = regs[0x3Cu + local] & 15u;
@@ -290,7 +308,7 @@ static ymu_status_t flush_fm(unsigned channel)
         for (unsigned i = 0; i < OPERATORS; ++i) {
             const unsigned op = order ? order[i] : i;
             uint8_t *dst = patch + 2u + i * 7u;
-            operator_patch(dst, regs, local, op, feedback, keys & (1u << op));
+            operator_patch(dst, regs, local, op, feedback, (keys & (1u << op)) && !(tune_third && op == 2u));
             if (split && op != 3u && (ch3_frequency(op) != frequency || base_native != base_ma5)) {
                 tune_ch3_modulator(dst, op, frequency, base_native, base_ma5);
             }
@@ -302,10 +320,22 @@ static ymu_status_t flush_fm(unsigned channel)
     }
     if (rc != YMU_OK) { return rc; }
 
-    /* Two branches in the main slot and one more in the same MA-5
-       algorithm preserve the three modulated carriers of OPN ALG 5. */
-    const uint8_t fan_key = !split && alg == 5u ? keys & 8u : 0u;
-    if (fan_key) {
+    const uint8_t fan_key = tune_third ? keys & 4u : tune_pair ? keys & 12u :
+                            !split && alg == 5u ? keys & 8u : 0u;
+    if (tune_third) {
+        uint8_t patch[PATCH_BYTES] = {0x79u, 0u};
+        patch[5] = 0xFCu;
+        operator_patch(patch + 9u, regs, local, 2u, feedback, true);
+        const uint16_t pitch = fm_scaled_pitch(frequency, 13u, 12u);
+        rc = apply_fm(FAN_SLOT + channel, channel, fan_key, pitch, patch, (restart & fan_key) != 0u);
+    } else if (tune_pair && fan_key) {
+        uint8_t patch[PATCH_BYTES] = {0x79u, 1u};
+        operator_patch(patch + 2u, regs, local, 2u, feedback, keys & 4u);
+        operator_patch(patch + 9u, regs, local, 3u, feedback, keys & 8u);
+        rc = apply_fm(FAN_SLOT + channel, channel, fan_key, fm_pitch(frequency), patch, (restart & fan_key) != 0u);
+    } else if (fan_key) {
+        /* Two branches in the main slot and one more here preserve the
+           three modulated carriers of OPN ALG 5. */
         uint8_t patch[PATCH_BYTES] = {0x79u, 5u};
         operator_patch(patch + 2u, regs, local, 0u, feedback, keys & 1u);
         operator_patch(patch + 9u, regs, local, 3u, feedback, true);
