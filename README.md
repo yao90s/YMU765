@@ -1,0 +1,33 @@
+# YMU765（Yamaha MA-5）逆向资料与 ART-Pi2 驱动
+
+本仓库以 **ART-Pi2（STM32H7R7）** 为维护平台，汇总 YMU765 总线、寄存器和发声实验，以及 TF 卡播放器的转译实现。早期 STM32F407 试验数据保留在逆向报告中。
+
+整套工程使用 AI 大模型辅助制作，涵盖逆向分析、驱动与播放器实现、测试工具和文档整理。项目由 [yao90s](https://github.com/yao90s) 维护，实板验证结果见下方记录。
+
+## 阅读入口
+
+| 资料 | 内容 |
+| --- | --- |
+| [ART-Pi2 使用说明](YMU765_ART_PI2/README.md) | 接线、14.31 MHz 时钟配置、TF 卡点播和当前 Flash 版。 |
+| [非官方编程手册（PDF）](output/pdf/YMU765_非官方编程手册.pdf) · [Markdown](docs/YMU765_非官方编程手册.md) | 寄存器速查、发包示例和上板排错。 |
+| [SGH-D500 逆向分析](docs/D500_YMU765_逆向分析报告.md) | 原理图线索、总线协议、初始化顺序和早期实板记录。 |
+| [OPN／OPNA 转译](YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md) · [OPL 鼓通道](YMU765_ART_PI2/doc/OPL鼓通道转译修改建议.md) | FM、波表、节奏与 YM2608 ADPCM-B 的实现和边界。 |
+| [AL／HV 实板验证](YMU765_ART_PI2/doc/AL与HV实板验证.md) · [ADPCM-B 验证数据](output/opn-adpcm/) | 滤波包络、语音参数、主机回归与实板测量。 |
+
+《Misty Blue》的 OPNA ADPCM-B 由 STM32 解码，再用 YMU765 播放双声道 PCM16。留档 Flash 版的增益为 **1.20 倍**。《Broken Beats》从 TF 卡完整播放 43.720 秒，处理 4,373 次 VGM 写入，YMU765 通信错误为 0。[Flash 验证摘要](YMU765_ART_PI2/build/opn-adpcm-gain20-flash-playback.log)
+
+## 实物照片
+
+| ART-Pi2 与音源模块接线 | YMU765 音源模块特写 |
+| :---: | :---: |
+| [![ART-Pi2 与 YMU765 音源模块通过排线连接](docs/photos/art-pi2-ymu765-setup.jpg)](docs/photos/art-pi2-ymu765-setup.jpg) | [![音源模块 PCB 上的 YMU765 芯片与外围元件](docs/photos/ymu765-module-closeup.jpg)](docs/photos/ymu765-module-closeup.jpg) |
+
+## 归档范围
+
+仓库含手册、逆向分析、ART-Pi2 核心源码和验证数据。原厂固件、第三方软件包、ROM／Flash 镜像、曲目、录音和采样留在本地。完整固件构建仍需 BSP、音频解码依赖和波形资源。
+
+## 许可与署名
+
+- **项目原创代码**采用 [MIT 许可证](LICENSE)，允许使用、修改、移植和再发布，包括商业用途。再发布时须保留版权和许可声明。
+- **项目原创文档和接线图**采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，范围见[文档许可说明](docs/LICENSE.md)。转载或改编时请署名 `yao90s`、附许可链接并注明改动。
+- **实物照片**随仓库公开展示，未纳入上述许可证。第三方材料、商标和依赖仍遵循各自条款。见[第三方来源](THIRD_PARTY_NOTICES.md)与[解码器来源表](YMU765_ART_PI2/third_party/README.md)。

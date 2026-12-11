@@ -1,0 +1,39 @@
+{
+  "pcm_left": {
+    "gain": 1.199770000962627,
+    "max_error_lsb": 2.0,
+    "peak": 5683.0
+  },
+  "pcm_right": {
+    "gain": 1.1997702283599,
+    "max_error_lsb": 2.0,
+    "peak": 5683.0
+  },
+  "board_left": {
+    "rms_gain": 1.3714820566951758,
+    "matched_gain": 1.2356048859877222,
+    "waveform_correlation": 0.9009267601831604,
+    "offset_ms": 570.0
+  },
+  "board_right": {
+    "rms_gain": 1.2330719170979787,
+    "matched_gain": 1.2154863613116942,
+    "waveform_correlation": 0.9857384183822206,
+    "offset_ms": 570.0
+  },
+  "board_center_left": {
+    "rms_gain": 1.3563654073949594,
+    "matched_gain": 1.2271508822231472,
+    "waveform_correlation": 0.9047347237939501,
+    "offset_ms": 570.0
+  },
+  "board_center_right": {
+    "rms_gain": 1.2286680966556272,
+    "matched_gain": 1.2129810641633474,
+    "waveform_correlation": 0.987232489770851,
+    "offset_ms": 570.0
+  },
+  "excerpt_peak_before": 21327,
+  "excerpt_peak_after": 22745,
+  "mixed_excerpt_seconds_per_version": 6.5
+}

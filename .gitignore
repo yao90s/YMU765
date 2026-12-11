@@ -1,0 +1,17 @@
+__pycache__/
+*.exe
+*.pdb
+*.o
+*.obj
+.env
+.env.*
+*.bin
+*.hex
+*.axf
+*.elf
+*.vgm
+*.vgz
+*.wav
+*.mmf
+*.cla
+*.uvguix.*

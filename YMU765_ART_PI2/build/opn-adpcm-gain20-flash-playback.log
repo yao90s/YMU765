@@ -1,0 +1,4 @@
+Rebooted into external Flash (VTOR=0x70000000); chip and player startup checks passed at 48015 Hz.
+Set the TF verification playback volume to 16%.
+/sdcard/opna/misty-blue/02 Broken Beats.vgm from TF: result=0, writes=4373, time=43720 ms, output=49688 Hz, chip errors=0
+Playback finished and the external-Flash player returned to idle.

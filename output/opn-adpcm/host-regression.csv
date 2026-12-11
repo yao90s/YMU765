@@ -1,0 +1,355 @@
+input,result,writes,elapsed_us,output_hz,adpcm_starts,pcm_packets,pcm_left,pcm_right,file
+file,0,6541,85070000,49688,81,198180,1,1,01 In the Morning.vgm
+memory,0,6541,85070000,49688,81,198180,1,1,01 In the Morning.vgm
+file,0,4373,43720000,49688,168,101868,1,1,02 Broken Beats.vgm
+memory,0,4373,43720000,49688,168,101868,1,1,02 Broken Beats.vgm
+file,0,25866,161190000,49688,301,375468,1,1,03 Opening.vgm
+memory,0,25866,161190000,49688,301,375468,1,1,03 Opening.vgm
+file,0,7365,44500000,49688,22,103680,1,1,04 Lovers.vgm
+memory,0,7365,44500000,49688,22,103680,1,1,04 Lovers.vgm
+file,0,1581,27200000,49688,59,63384,1,1,05 Doubt.vgm
+memory,0,1581,27200000,49688,59,63384,1,1,05 Doubt.vgm
+file,0,5477,78160000,49688,154,182088,1,1,06 Don't You Know That.vgm
+memory,0,5477,78160000,49688,154,182088,1,1,06 Don't You Know That.vgm
+file,0,4825,51840000,49688,137,120780,1,1,07 Illusion.vgm
+memory,0,4825,51840000,49688,137,120780,1,1,07 Illusion.vgm
+file,0,25317,77990000,49688,272,181692,1,1,08 I Wanna Close to You.vgm
+memory,0,25317,77990000,49688,272,181692,1,1,08 I Wanna Close to You.vgm
+file,0,24617,172730000,49688,519,402348,1,1,09 Misty Blue.vgm
+memory,0,24617,172730000,49688,519,402348,1,1,09 Misty Blue.vgm
+file,0,16494,101710000,49688,478,236940,1,1,10 Hold Me Tonight.vgm
+memory,0,16494,101710000,49688,478,236940,1,1,10 Hold Me Tonight.vgm
+file,0,15931,80430000,49688,119,187368,1,1,11 Dancing Heart.vgm
+memory,0,15931,80430000,49688,119,187368,1,1,11 Dancing Heart.vgm
+file,0,22942,126830000,49688,491,295440,1,1,12 Catch the Step.vgm
+memory,0,22942,126830000,49688,491,295440,1,1,12 Catch the Step.vgm
+file,0,29749,71780000,49688,382,167220,1,1,13 Theme of Enix Quest.vgm
+memory,0,29749,71780000,49688,382,167220,1,1,13 Theme of Enix Quest.vgm
+file,0,18269,68780000,49688,246,160236,1,1,14 Escape (Enix Quest).vgm
+memory,0,18269,68780000,49688,246,160236,1,1,14 Escape (Enix Quest).vgm
+file,0,10236,34930000,49688,146,81396,1,1,15 Battle (Enix Quest).vgm
+memory,0,10236,34930000,49688,146,81396,1,1,15 Battle (Enix Quest).vgm
+file,0,1557,57030000,49688,0,0,0,0,16 Mikki's House.vgm
+memory,0,1557,57030000,49688,0,0,0,0,16 Mikki's House.vgm
+file,0,8465,49300000,49688,8,114864,0,1,17 Police.vgm
+memory,0,8465,49300000,49688,8,114864,0,1,17 Police.vgm
+file,0,13124,37001179,49688,0,0,0,0,01 Profile Determination.vgm
+memory,0,13124,37001179,49688,0,0,0,0,01 Profile Determination.vgm
+file,0,15387,42052517,49688,0,0,0,0,02 Opening 1.vgm
+memory,0,15387,42052517,49688,0,0,0,0,02 Opening 1.vgm
+file,0,46776,101175827,49688,0,0,0,0,03 Opening 2.vgm
+memory,0,46776,101175827,49688,0,0,0,0,03 Opening 2.vgm
+file,0,47177,102012335,49688,0,0,0,0,04 Main Screen (Spring).vgm
+memory,0,47177,102012335,49688,0,0,0,0,04 Main Screen (Spring).vgm
+file,0,56148,107274852,49688,0,0,0,0,05 Main Screen (Summer).vgm
+memory,0,56148,107274852,49688,0,0,0,0,05 Main Screen (Summer).vgm
+file,0,37351,112051065,49688,0,0,0,0,06 Main Screen (Autumn).vgm
+memory,0,37351,112051065,49688,0,0,0,0,06 Main Screen (Autumn).vgm
+file,0,56367,106239954,49688,0,0,0,0,07 Main Screen (Winter).vgm
+memory,0,56367,106239954,49688,0,0,0,0,07 Main Screen (Winter).vgm
+file,0,37833,141236712,49688,0,0,0,0,08 Main Screen (Disease).vgm
+memory,0,37833,141236712,49688,0,0,0,0,08 Main Screen (Disease).vgm
+file,0,17566,65758231,49688,0,0,0,0,09 To The Castle.vgm
+memory,0,17566,65758231,49688,0,0,0,0,09 To The Castle.vgm
+file,0,35995,64909659,49688,0,0,0,0,10 To The City.vgm
+memory,0,35995,64909659,49688,0,0,0,0,10 To The City.vgm
+file,0,14037,55675510,49688,0,0,0,0,11 To The Church.vgm
+memory,0,14037,55675510,49688,0,0,0,0,11 To The Church.vgm
+file,0,17381,50900975,49688,0,0,0,0,12 Part-time Job.vgm
+memory,0,17381,50900975,49688,0,0,0,0,12 Part-time Job.vgm
+file,0,29139,53986417,49688,0,0,0,0,13 Training.vgm
+memory,0,29139,53986417,49688,0,0,0,0,13 Training.vgm
+file,0,49653,67874535,49688,0,0,0,0,14 Knight-errantry.vgm
+memory,0,49653,67874535,49688,0,0,0,0,14 Knight-errantry.vgm
+file,0,12833,27455941,49688,0,0,0,0,15 Monster Encounter (Warning).vgm
+memory,0,12833,27455941,49688,0,0,0,0,15 Monster Encounter (Warning).vgm
+file,0,28519,41166462,49688,0,0,0,0,16 People Encounter.vgm
+memory,0,28519,41166462,49688,0,0,0,0,16 People Encounter.vgm
+file,0,56146,117021133,49688,0,0,0,0,17 Battle.vgm
+memory,0,56146,117021133,49688,0,0,0,0,17 Battle.vgm
+file,0,26057,61910430,49688,0,0,0,0,18 Sea Vacation.vgm
+memory,0,26057,61910430,49688,0,0,0,0,18 Sea Vacation.vgm
+file,0,24105,60683945,49688,0,0,0,0,19 Mountain Vacation.vgm
+memory,0,24105,60683945,49688,0,0,0,0,19 Mountain Vacation.vgm
+file,0,12576,32995759,49688,0,0,0,0,20 Rest.vgm
+memory,0,12576,32995759,49688,0,0,0,0,20 Rest.vgm
+file,0,9967,68457233,49688,0,0,0,0,21 Art Exhibition.vgm
+memory,0,9967,68457233,49688,0,0,0,0,21 Art Exhibition.vgm
+file,0,42714,123203945,49688,0,0,0,0,22 Fighting Exhibition.vgm
+memory,0,42714,123203945,49688,0,0,0,0,22 Fighting Exhibition.vgm
+file,0,47865,82051632,49688,0,0,0,0,23 Martial-arts Bout.vgm
+memory,0,47865,82051632,49688,0,0,0,0,23 Martial-arts Bout.vgm
+file,0,15252,66937097,49688,0,0,0,0,24 Dance Party.vgm
+memory,0,15252,66937097,49688,0,0,0,0,24 Dance Party.vgm
+file,0,18368,41053673,49688,0,0,0,0,25 Cooking Competition.vgm
+memory,0,18368,41053673,49688,0,0,0,0,25 Cooking Competition.vgm
+file,0,24031,63849160,49688,0,0,0,0,26 Awards Ceremony.vgm
+memory,0,24031,63849160,49688,0,0,0,0,26 Awards Ceremony.vgm
+file,0,13935,63166235,49688,0,0,0,0,27 Mystery (Event).vgm
+memory,0,13935,63166235,49688,0,0,0,0,27 Mystery (Event).vgm
+file,0,34418,56995328,49688,0,0,0,0,28 House Visitor (Event).vgm
+memory,0,34418,56995328,49688,0,0,0,0,28 House Visitor (Event).vgm
+file,0,20608,25612403,49688,0,0,0,0,29 Tension (Event).vgm
+memory,0,20608,25612403,49688,0,0,0,0,29 Tension (Event).vgm
+file,0,50868,223036439,49688,0,0,0,0,30 Ending.vgm
+memory,0,50868,223036439,49688,0,0,0,0,30 Ending.vgm
+file,0,50653,144850907,49688,0,0,0,0,31 Credits.vgm
+memory,0,50653,144850907,49688,0,0,0,0,31 Credits.vgm
+file,0,2294,3753424,49688,0,0,0,0,32 High Shock Kang.vgm
+memory,0,2294,3753424,49688,0,0,0,0,32 High Shock Kang.vgm
+file,0,4169,5264920,49688,0,0,0,0,33 Heavy Shock.vgm
+memory,0,4169,5264920,49688,0,0,0,0,33 Heavy Shock.vgm
+file,0,4808,6753945,49688,0,0,0,0,34 Meeting Important People.vgm
+memory,0,4808,6753945,49688,0,0,0,0,34 Meeting Important People.vgm
+file,0,3626,6271315,49688,0,0,0,0,35 A Pleasant Event.vgm
+memory,0,3626,6271315,49688,0,0,0,0,35 A Pleasant Event.vgm
+file,0,2260,3655396,49688,0,0,0,0,36 A Sorrowful Event.vgm
+memory,0,2260,3655396,49688,0,0,0,0,36 A Sorrowful Event.vgm
+file,0,11726,17186507,49688,0,0,0,0,37 Bad End.vgm
+memory,0,11726,17186507,49688,0,0,0,0,37 Bad End.vgm
+file,0,3239,8133764,49688,0,0,0,0,38 Harvest Festival Fanfare.vgm
+memory,0,3239,8133764,49688,0,0,0,0,38 Harvest Festival Fanfare.vgm
+file,0,106903,325734512,49688,0,0,0,0,01 White Witch Gueld.vgm
+memory,0,106903,325734512,49688,0,0,0,0,01 White Witch Gueld.vgm
+file,0,53281,121382063,49688,0,0,0,0,02 Another Story of Heroes.vgm
+memory,0,53281,121382063,49688,0,0,0,0,02 Another Story of Heroes.vgm
+file,0,13299,93944036,49688,0,0,0,0,03 Ai wa kirameki no naka ni.vgm
+memory,0,13299,93944036,49688,0,0,0,0,03 Ai wa kirameki no naka ni.vgm
+file,0,478,16731043,49688,0,0,0,0,04 Little Heroes ~Music Box~.vgm
+memory,0,478,16731043,49688,0,0,0,0,04 Little Heroes ~Music Box~.vgm
+file,0,22872,41970929,49688,0,0,0,0,"05 Like a lion, I shall devour you!!.vgm"
+memory,0,22872,41970929,49688,0,0,0,0,"05 Like a lion, I shall devour you!!.vgm"
+file,0,18453,46805986,49688,0,0,0,0,06 Win!!.vgm
+memory,0,18453,46805986,49688,0,0,0,0,06 Win!!.vgm
+file,0,11160,25662585,49688,0,0,0,0,07 Shiria & Goose.vgm
+memory,0,11160,25662585,49688,0,0,0,0,07 Shiria & Goose.vgm
+file,0,22897,48034784,49688,0,0,0,0,08 Mountain Path.vgm
+memory,0,22897,48034784,49688,0,0,0,0,08 Mountain Path.vgm
+file,0,32985,75619750,49688,0,0,0,0,09 Feel So Good.vgm
+memory,0,32985,75619750,49688,0,0,0,0,09 Feel So Good.vgm
+file,0,9487,44471292,49688,0,0,0,0,10 Checking Station.vgm
+memory,0,9487,44471292,49688,0,0,0,0,10 Checking Station.vgm
+file,0,15281,69238526,49688,0,0,0,0,11 Cave.vgm
+memory,0,15281,69238526,49688,0,0,0,0,11 Cave.vgm
+file,0,20035,39141859,49688,0,0,0,0,12 Shrine.vgm
+memory,0,20035,39141859,49688,0,0,0,0,12 Shrine.vgm
+file,0,29983,74230226,49688,0,0,0,0,13 Afternoon on the Beach.vgm
+memory,0,29983,74230226,49688,0,0,0,0,13 Afternoon on the Beach.vgm
+file,0,51386,93313242,49688,0,0,0,0,14 A Happy Day.vgm
+memory,0,51386,93313242,49688,0,0,0,0,14 A Happy Day.vgm
+file,0,72479,199329863,49688,0,0,0,0,15 Mood of Captain Thomas.vgm
+memory,0,72479,199329863,49688,0,0,0,0,15 Mood of Captain Thomas.vgm
+file,0,228622,376400975,49688,0,0,0,0,16 Who's the culprit.vgm
+memory,0,228622,376400975,49688,0,0,0,0,16 Who's the culprit.vgm
+file,0,21194,45396485,49688,0,0,0,0,17 Pleasant Companions.vgm
+memory,0,21194,45396485,49688,0,0,0,0,17 Pleasant Companions.vgm
+file,0,17507,46281156,49688,0,0,0,0,18 With the wind.vgm
+memory,0,17507,46281156,49688,0,0,0,0,18 With the wind.vgm
+file,0,25857,64080544,49688,0,0,0,0,19 Little Heroes ~Jurio and Chris's Big Adventure~.vgm
+memory,0,25857,64080544,49688,0,0,0,0,19 Little Heroes ~Jurio and Chris's Big Adventure~.vgm
+file,0,41082,77918049,49688,0,0,0,0,"20 Let's Start, OK.vgm"
+memory,0,41082,77918049,49688,0,0,0,0,"20 Let's Start, OK.vgm"
+file,0,23507,54888390,49688,0,0,0,0,21 Coal mine.vgm
+memory,0,23507,54888390,49688,0,0,0,0,21 Coal mine.vgm
+file,0,8846,46581043,49688,0,0,0,0,22 Garuga no tsume-kon.vgm
+memory,0,8846,46581043,49688,0,0,0,0,22 Garuga no tsume-kon.vgm
+file,0,27577,62296145,49688,0,0,0,0,23 Lodi.vgm
+memory,0,27577,62296145,49688,0,0,0,0,23 Lodi.vgm
+file,0,13524,51118594,49688,0,0,0,0,24 Gambler.vgm
+memory,0,13524,51118594,49688,0,0,0,0,24 Gambler.vgm
+file,0,37883,110352539,49688,0,0,0,0,25 Toxic Marsh.vgm
+memory,0,37883,110352539,49688,0,0,0,0,25 Toxic Marsh.vgm
+file,0,9912,83179818,49688,0,0,0,0,26 White Witch Gueld ~Kiseki~.vgm
+memory,0,9912,83179818,49688,0,0,0,0,26 White Witch Gueld ~Kiseki~.vgm
+file,0,23470,98443900,49688,0,0,0,0,27 Darts.vgm
+memory,0,23470,98443900,49688,0,0,0,0,27 Darts.vgm
+file,0,4861,69836984,49688,0,0,0,0,28 Melody of Sorrow.vgm
+memory,0,4861,69836984,49688,0,0,0,0,28 Melody of Sorrow.vgm
+file,0,19227,68819251,49688,0,0,0,0,29 Before the Storm.vgm
+memory,0,19227,68819251,49688,0,0,0,0,29 Before the Storm.vgm
+file,0,2282,26767596,49688,0,0,0,0,29 Sore miyu waga genki.vgm
+memory,0,2282,26767596,49688,0,0,0,0,29 Sore miyu waga genki.vgm
+file,0,12682,55834285,49688,0,0,0,0,30 Bolt Daisakusen.vgm
+memory,0,12682,55834285,49688,0,0,0,0,30 Bolt Daisakusen.vgm
+file,0,35895,88376689,49688,0,0,0,0,31 Formidable Enemy!!.vgm
+memory,0,35895,88376689,49688,0,0,0,0,31 Formidable Enemy!!.vgm
+file,0,2803,43064308,49688,0,0,0,0,"32 Oh, I've lost.vgm"
+memory,0,2803,43064308,49688,0,0,0,0,"32 Oh, I've lost.vgm"
+file,0,16797,95909727,49688,0,0,0,0,33 Tell Us A Mysterious Story [Utility].vgm
+memory,0,16797,95909727,49688,0,0,0,0,33 Tell Us A Mysterious Story [Utility].vgm
+file,0,18253,87899501,49688,0,0,0,0,34 Waltz.vgm
+memory,0,18253,87899501,49688,0,0,0,0,34 Waltz.vgm
+file,0,25537,61481020,49688,0,0,0,0,35 A Man Travelling Alone.vgm
+memory,0,25537,61481020,49688,0,0,0,0,35 A Man Travelling Alone.vgm
+file,0,29431,128360045,49688,0,0,0,0,36 Lost Forest.vgm
+memory,0,29431,128360045,49688,0,0,0,0,36 Lost Forest.vgm
+file,0,7237,50691519,49688,0,0,0,0,37 Ordos.vgm
+memory,0,7237,50691519,49688,0,0,0,0,37 Ordos.vgm
+file,0,40379,66093083,49688,0,0,0,0,38 Ordos Cathedral.vgm
+memory,0,40379,66093083,49688,0,0,0,0,38 Ordos Cathedral.vgm
+file,0,1296,43385215,49688,0,0,0,0,39 Maroudo no sanka.vgm
+memory,0,1296,43385215,49688,0,0,0,0,39 Maroudo no sanka.vgm
+file,0,3426,36857732,49688,0,0,0,0,40 Raoul.vgm
+memory,0,3426,36857732,49688,0,0,0,0,40 Raoul.vgm
+file,0,17716,86264467,49688,0,0,0,0,41 Gidna.vgm
+memory,0,17716,86264467,49688,0,0,0,0,41 Gidna.vgm
+file,0,7517,13129773,49688,0,0,0,0,42 Alluring Red Eyes.vgm
+memory,0,7517,13129773,49688,0,0,0,0,42 Alluring Red Eyes.vgm
+file,0,10936,34018321,49688,0,0,0,0,43 Badot.vgm
+memory,0,10936,34018321,49688,0,0,0,0,43 Badot.vgm
+file,0,38169,72349002,49688,0,0,0,0,44 Memories of Gagharv.vgm
+memory,0,38169,72349002,49688,0,0,0,0,44 Memories of Gagharv.vgm
+file,0,4217,41611247,49688,0,0,0,0,45 Dream.vgm
+memory,0,4217,41611247,49688,0,0,0,0,45 Dream.vgm
+file,0,12690,33869160,49688,0,0,0,0,46 Invasion.vgm
+memory,0,12690,33869160,49688,0,0,0,0,46 Invasion.vgm
+file,0,78598,182185487,49688,0,0,0,0,47 Reminiscence ~Requiem~.vgm
+memory,0,78598,182185487,49688,0,0,0,0,47 Reminiscence ~Requiem~.vgm
+file,0,62046,112025804,49688,0,0,0,0,48 Castle Lude.vgm
+memory,0,62046,112025804,49688,0,0,0,0,48 Castle Lude.vgm
+file,0,24415,50106507,49688,0,0,0,0,49 Monster Appearance.vgm
+memory,0,24415,50106507,49688,0,0,0,0,49 Monster Appearance.vgm
+file,0,43194,71774875,49688,0,0,0,0,50 Tengi-shitsu.vgm
+memory,0,43194,71774875,49688,0,0,0,0,50 Tengi-shitsu.vgm
+file,0,28031,68545736,49688,0,0,0,0,51 Queen Isabelle.vgm
+memory,0,28031,68545736,49688,0,0,0,0,51 Queen Isabelle.vgm
+file,0,17290,133401995,49688,0,0,0,0,52 White Witch Gueld ~Toutoki Tamashi~.vgm
+memory,0,17290,133401995,49688,0,0,0,0,52 White Witch Gueld ~Toutoki Tamashi~.vgm
+file,0,36940,130649818,49688,0,0,0,0,53 Little Heroes ~Beyond In The Blue Sky~.vgm
+memory,0,36940,130649818,49688,0,0,0,0,53 Little Heroes ~Beyond In The Blue Sky~.vgm
+file,0,34035,176880476,49688,0,0,0,0,54 The End.vgm
+memory,0,34035,176880476,49688,0,0,0,0,54 The End.vgm
+file,0,10844,86675056,49688,0,0,0,0,55 Dulzel's Letter.vgm
+memory,0,10844,86675056,49688,0,0,0,0,55 Dulzel's Letter.vgm
+file,0,18735,96229750,49688,0,0,0,0,56 Ai wa kirameki no naka ni ~Ending Version~.vgm
+memory,0,18735,96229750,49688,0,0,0,0,56 Ai wa kirameki no naka ni ~Ending Version~.vgm
+file,0,60643,174496462,49688,0,0,0,0,57 Little Heroes.vgm
+memory,0,60643,174496462,49688,0,0,0,0,57 Little Heroes.vgm
+file,0,24181,132147369,49688,0,0,0,0,58 Little Heroes ~Winter Arrival~.vgm
+memory,0,24181,132147369,49688,0,0,0,0,58 Little Heroes ~Winter Arrival~.vgm
+file,0,22232,74687437,49688,0,0,0,0,59 White Witch of Tiraswheel.vgm
+memory,0,22232,74687437,49688,0,0,0,0,59 White Witch of Tiraswheel.vgm
+file,0,364,4769727,49688,0,0,0,0,60 Fanfare.vgm
+memory,0,364,4769727,49688,0,0,0,0,60 Fanfare.vgm
+file,0,32624,139988027,49688,0,0,0,0,61 Ai wa kirameki no naka ni ~Ending Version~ (Loop Portion).vgm
+memory,0,32624,139988027,49688,0,0,0,0,61 Ai wa kirameki no naka ni ~Ending Version~ (Loop Portion).vgm
+file,0,70702,179277868,49688,0,0,0,0,62 Heroes.vgm
+memory,0,70702,179277868,49688,0,0,0,0,62 Heroes.vgm
+file,0,4203,124320634,49688,0,0,0,0,01 A Tear of Vermillion ~memoria~.vgm
+memory,0,4203,124320634,49688,0,0,0,0,01 A Tear of Vermillion ~memoria~.vgm
+file,0,14954,133897732,49688,0,0,0,0,02 A Tear of Vermillion.vgm
+memory,0,14954,133897732,49688,0,0,0,0,02 A Tear of Vermillion.vgm
+file,0,4629,26015918,49688,0,0,0,0,03 Prayer.vgm
+memory,0,4629,26015918,49688,0,0,0,0,03 Prayer.vgm
+file,0,13271,82732879,49688,0,0,0,0,04 The Heretics' Attack.vgm
+memory,0,13271,82732879,49688,0,0,0,0,04 The Heretics' Attack.vgm
+file,0,44801,91536893,49688,0,0,0,0,05 Cabin View.vgm
+memory,0,44801,91536893,49688,0,0,0,0,05 Cabin View.vgm
+file,0,31552,92959365,49688,0,0,0,0,06 Leaving the Nest.vgm
+memory,0,31552,92959365,49688,0,0,0,0,06 Leaving the Nest.vgm
+file,0,44494,125820408,49688,0,0,0,0,07 The Road Towards Hope.vgm
+memory,0,44494,125820408,49688,0,0,0,0,07 The Road Towards Hope.vgm
+file,0,25933,171839501,49688,0,0,0,0,08 The Village Where They Arrived One Day.vgm
+memory,0,25933,171839501,49688,0,0,0,0,08 The Village Where They Arrived One Day.vgm
+file,0,26965,69806145,49688,0,0,0,0,09 Stepping Lightly.vgm
+memory,0,26965,69806145,49688,0,0,0,0,09 Stepping Lightly.vgm
+file,0,73324,115811201,49688,0,0,0,0,10 We Mustn't Be Defeated!.vgm
+memory,0,73324,115811201,49688,0,0,0,0,10 We Mustn't Be Defeated!.vgm
+file,0,15452,58663219,49688,0,0,0,0,11 The Royal Capital Phildin.vgm
+memory,0,15452,58663219,49688,0,0,0,0,11 The Royal Capital Phildin.vgm
+file,0,24004,97215623,49688,0,0,0,0,12 Phildin Castle.vgm
+memory,0,24004,97215623,49688,0,0,0,0,12 Phildin Castle.vgm
+file,0,79448,148363877,49688,0,0,0,0,13 Underground Waterway.vgm
+memory,0,79448,148363877,49688,0,0,0,0,13 Underground Waterway.vgm
+file,0,23979,66433038,49688,0,0,0,0,14 Mining Place.vgm
+memory,0,23979,66433038,49688,0,0,0,0,14 Mining Place.vgm
+file,0,37833,47999342,49688,0,0,0,0,15 Those Who Haunt in the Darkness.vgm
+memory,0,37833,47999342,49688,0,0,0,0,15 Those Who Haunt in the Darkness.vgm
+file,0,61293,83343038,49688,0,0,0,0,16 Dancing Maze.vgm
+memory,0,61293,83343038,49688,0,0,0,0,16 Dancing Maze.vgm
+file,0,54197,92308888,49688,0,0,0,0,17 A Bustling Street Corner.vgm
+memory,0,54197,92308888,49688,0,0,0,0,17 A Bustling Street Corner.vgm
+file,0,14294,69604603,49688,0,0,0,0,18 Benequia Monastery.vgm
+memory,0,14294,69604603,49688,0,0,0,0,18 Benequia Monastery.vgm
+file,0,16212,66189886,49688,0,0,0,0,19 To the Forest.vgm
+memory,0,16212,66189886,49688,0,0,0,0,19 To the Forest.vgm
+file,0,46840,104863265,49688,0,0,0,0,20 Plateau Hymn.vgm
+memory,0,46840,104863265,49688,0,0,0,0,20 Plateau Hymn.vgm
+file,0,45992,44094376,49688,0,0,0,0,21 Iron Manufacturing Town ~Guia~.vgm
+memory,0,45992,44094376,49688,0,0,0,0,21 Iron Manufacturing Town ~Guia~.vgm
+file,0,75241,90387301,49688,0,0,0,0,22 Frozen Village.vgm
+memory,0,75241,90387301,49688,0,0,0,0,22 Frozen Village.vgm
+file,0,42263,66223151,49688,0,0,0,0,23 Just Bring it!!.vgm
+memory,0,42263,66223151,49688,0,0,0,0,23 Just Bring it!!.vgm
+file,0,3182,30007528,49688,0,0,0,0,24 Energetic Shannon.vgm
+memory,0,3182,30007528,49688,0,0,0,0,24 Energetic Shannon.vgm
+file,0,52007,95998276,49688,0,0,0,0,25 Rhythm of the Sea Breeze.vgm
+memory,0,52007,95998276,49688,0,0,0,0,25 Rhythm of the Sea Breeze.vgm
+file,0,34212,83893038,49688,0,0,0,0,26 Riding the Ocean on the Wind.vgm
+memory,0,34212,83893038,49688,0,0,0,0,26 Riding the Ocean on the Wind.vgm
+file,0,44772,204349387,49688,0,0,0,0,27 A Tear of Vermilion ~Darling Eimelle~.vgm
+memory,0,44772,204349387,49688,0,0,0,0,27 A Tear of Vermilion ~Darling Eimelle~.vgm
+file,0,31513,92767981,49688,0,0,0,0,28 The Holy City.vgm
+memory,0,31513,92767981,49688,0,0,0,0,28 The Holy City.vgm
+file,0,8322,51749206,49688,0,0,0,0,29 Tomorrow Shall Come.vgm
+memory,0,8322,51749206,49688,0,0,0,0,29 Tomorrow Shall Come.vgm
+file,0,6717,48002244,49688,0,0,0,0,30 Rone's Thoughts.vgm
+memory,0,6717,48002244,49688,0,0,0,0,30 Rone's Thoughts.vgm
+file,0,39402,93131043,49688,0,0,0,0,"31 Run, Avin!!.vgm"
+memory,0,39402,93131043,49688,0,0,0,0,"31 Run, Avin!!.vgm"
+file,0,5133,84222403,49688,0,0,0,0,32 Frozen Over.vgm
+memory,0,5133,84222403,49688,0,0,0,0,32 Frozen Over.vgm
+file,0,30428,88780158,49688,0,0,0,0,33 Seeking the Truth.vgm
+memory,0,30428,88780158,49688,0,0,0,0,33 Seeking the Truth.vgm
+file,0,47298,78954648,49688,0,0,0,0,34 Do Not Disturb!.vgm
+memory,0,47298,78954648,49688,0,0,0,0,34 Do Not Disturb!.vgm
+file,0,5963,79999342,49688,0,0,0,0,35 Ancient Legacy.vgm
+memory,0,5963,79999342,49688,0,0,0,0,35 Ancient Legacy.vgm
+file,0,16962,141255464,49688,0,0,0,0,36 Parting Regrets.vgm
+memory,0,16962,141255464,49688,0,0,0,0,36 Parting Regrets.vgm
+file,0,14170,45503174,49688,0,0,0,0,37 Tainted Spirits.vgm
+memory,0,14170,45503174,49688,0,0,0,0,37 Tainted Spirits.vgm
+file,0,12544,27447551,49688,0,0,0,0,38 Shrine of the Spirits.vgm
+memory,0,12544,27447551,49688,0,0,0,0,38 Shrine of the Spirits.vgm
+file,0,45085,88490385,49688,0,0,0,0,39 Fight to the Death.vgm
+memory,0,45085,88490385,49688,0,0,0,0,39 Fight to the Death.vgm
+file,0,19288,64353492,49688,0,0,0,0,40 Wandering Thoughts.vgm
+memory,0,19288,64353492,49688,0,0,0,0,40 Wandering Thoughts.vgm
+file,0,103031,138526848,49688,0,0,0,0,41 Undersea Cave.vgm
+memory,0,103031,138526848,49688,0,0,0,0,41 Undersea Cave.vgm
+file,0,97100,135477551,49688,0,0,0,0,42 Sealed Land.vgm
+memory,0,97100,135477551,49688,0,0,0,0,42 Sealed Land.vgm
+file,0,24599,60606394,49688,0,0,0,0,43 Lava Zone.vgm
+memory,0,24599,60606394,49688,0,0,0,0,43 Lava Zone.vgm
+file,0,16005,25873718,49688,0,0,0,0,44 Labyrinth of Space-Time.vgm
+memory,0,16005,25873718,49688,0,0,0,0,44 Labyrinth of Space-Time.vgm
+file,0,12457,82500861,49688,0,0,0,0,45 Octum's Temple.vgm
+memory,0,12457,82500861,49688,0,0,0,0,45 Octum's Temple.vgm
+file,0,72686,133868866,49688,0,0,0,0,46 The Great Priest Bellias.vgm
+memory,0,72686,133868866,49688,0,0,0,0,46 The Great Priest Bellias.vgm
+file,0,15924,96852675,49688,0,0,0,0,47 Octum's Desire.vgm
+memory,0,15924,96852675,49688,0,0,0,0,47 Octum's Desire.vgm
+file,0,58570,122083287,49688,0,0,0,0,48 My Name is Bardus.vgm
+memory,0,58570,122083287,49688,0,0,0,0,48 My Name is Bardus.vgm
+file,0,51042,138666099,49688,0,0,0,0,49 The End of a Fierce Battle.vgm
+memory,0,51042,138666099,49688,0,0,0,0,49 The End of a Fierce Battle.vgm
+file,0,15517,78411972,49688,0,0,0,0,50 Avin's Determination.vgm
+memory,0,15517,78411972,49688,0,0,0,0,50 Avin's Determination.vgm
+file,0,17400,166799206,49688,0,0,0,0,51 Drops of Life.vgm
+memory,0,17400,166799206,49688,0,0,0,0,51 Drops of Life.vgm
+file,0,77000,139644081,49688,0,0,0,0,52 And Then.vgm
+memory,0,77000,139644081,49688,0,0,0,0,52 And Then.vgm
+file,0,48816,141677528,49688,0,0,0,0,53 A Tear of Vermillion ~Friend's Smiling Faces~.vgm
+memory,0,48816,141677528,49688,0,0,0,0,53 A Tear of Vermillion ~Friend's Smiling Faces~.vgm
+file,0,10421,192632925,49688,0,0,0,0,54 The Road Towards Hope ~Light~.vgm
+memory,0,10421,192632925,49688,0,0,0,0,54 The Road Towards Hope ~Light~.vgm
+file,0,76,8862766,49688,0,0,0,0,55 Unknown.vgm
+memory,0,76,8862766,49688,0,0,0,0,55 Unknown.vgm
+file,0,43495,204059002,49688,0,0,0,0,cdp_000.vgm
+memory,0,43495,204059002,49688,0,0,0,0,cdp_000.vgm
+file,0,60554,248237006,49688,0,0,0,0,cdp_001.vgm
+memory,0,60554,248237006,49688,0,0,0,0,cdp_001.vgm
+file,0,667,3185714,49688,0,0,0,0,MUSIC_03.vgm
+memory,0,667,3185714,49688,0,0,0,0,MUSIC_03.vgm
+file,0,8971,106142857,49688,0,0,0,0,MUSIC_09.vgm
+memory,0,8971,106142857,49688,0,0,0,0,MUSIC_09.vgm
