@@ -37,7 +37,7 @@ typedef struct {
     uint32_t cache_start, cache_length;
     uint8_t cache[VGM_READ_BYTES];
     vgm_chip_t chip;
-    bool dual_opl2, split_opl2, io_error, legacy_eof;
+    bool dual_opl2, split_opl2, io_error, legacy_eof, defeated_fm6;
 } vgm_stream_t;
 
 typedef struct {
@@ -390,6 +390,10 @@ static music_result_t play_fm(vgm_stream_t *vgm, vgm_adpcm_t *adpcm, music_playe
     ymu_status_t init;
     if (opn) {
         init = opnma5_init(vgm->clock, vgm->chip == VGM_YM2608, adpcm != NULL);
+        if (init == YMU_OK && vgm->defeated_fm6 && vgm->chip == VGM_YM2608 &&
+            vgm->clock == 7987200u && vgm->declared_ticks == 5107274u && !adpcm) {
+            opnma5_enable_defeated_fm6();
+        }
     } else if (vgm->dual_opl2) {
         init = opl3ma5_init_dual_opl2(vgm->clock, vgm->split_opl2);
     } else if (two_banks) {
@@ -480,7 +484,7 @@ static music_result_t play_fm(vgm_stream_t *vgm, vgm_adpcm_t *adpcm, music_playe
     return ended ? MUSIC_OK : MUSIC_STOPPED;
 }
 
-static music_result_t play_vgm(const uint8_t *data, int fd, uint32_t size, music_player_t *player)
+static music_result_t play_vgm(const uint8_t *data, int fd, uint32_t size, music_player_t *player, bool defeated_fm6)
 {
     vgm_stream_t *stream = rt_calloc(1, sizeof *stream);
     if (!stream) { return MUSIC_NO_MEMORY; }
@@ -488,6 +492,7 @@ static music_result_t play_vgm(const uint8_t *data, int fd, uint32_t size, music
     stream->fd = fd;
     stream->size = size;
     stream->end = size;
+    stream->defeated_fm6 = defeated_fm6;
     music_result_t result = parse_header(stream);
     bool uses_adpcm = false;
     if (result == MUSIC_OK) { result = find_adpcm(stream, &uses_adpcm); }
@@ -508,10 +513,15 @@ static music_result_t play_vgm(const uint8_t *data, int fd, uint32_t size, music
 
 music_result_t music_play_vgm(const uint8_t *data, size_t size, music_player_t *player)
 {
-    return size <= INT32_MAX ? play_vgm(data, -1, (uint32_t)size, player) : MUSIC_INVALID;
+    return size <= INT32_MAX ? play_vgm(data, -1, (uint32_t)size, player, false) : MUSIC_INVALID;
 }
 
 music_result_t music_play_vgm_file(int fd, uint32_t size, music_player_t *player)
 {
-    return size <= INT32_MAX ? play_vgm(NULL, fd, size, player) : MUSIC_INVALID;
+    return size <= INT32_MAX ? play_vgm(NULL, fd, size, player, false) : MUSIC_INVALID;
+}
+
+music_result_t music_play_defeated_vgm_file(int fd, uint32_t size, music_player_t *player)
+{
+    return size == 316454u ? play_vgm(NULL, fd, size, player, true) : music_play_vgm_file(fd, size, player);
 }

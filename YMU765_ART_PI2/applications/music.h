@@ -32,6 +32,7 @@ music_result_t music_play(const uint8_t *data, size_t size, music_player_t *play
 music_result_t music_play_wav(int fd, uint32_t size, music_player_t *player);
 music_result_t music_play_vgm(const uint8_t *data, size_t size, music_player_t *player);
 music_result_t music_play_vgm_file(int fd, uint32_t size, music_player_t *player);
+music_result_t music_play_defeated_vgm_file(int fd, uint32_t size, music_player_t *player);
 music_result_t music_play_audio(int fd, uint32_t size, music_audio_format_t format, music_player_t *player);
 void music_output_enable(music_player_t *player);
 void music_output_update(music_player_t *player);

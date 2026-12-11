@@ -5,6 +5,7 @@
 
 enum {
     FM_CHANNELS = 6, CH3 = 2, OPERATORS = 4, CH3_SLOT = FM_CHANNELS,
+    DEFEATED_PAIR_SLOT = CH3_SLOT + 3,
     FAN_SLOT = CH3_SLOT + OPERATORS, FM_SLOTS = FAN_SLOT + FM_CHANNELS,
     SSG_CHANNELS = 3, SSG_CHANNEL = 6, RHYTHM_CHANNEL = 9, RHYTHM_SLOT = 6, RHYTHM_PARTS = 6,
     RIM_PART = 5,
@@ -15,7 +16,7 @@ enum {
     MIXED_START = NOISE_START + NOISE_LENGTH * 2, MIXED_LENGTH = 512,
     RIM_START = MIXED_START + SSG_CHANNELS * MIXED_LENGTH,
     NOISE_SLOT = SSG_CHANNELS, NOISE_SEED = 0x12291,
-    WT_MAX_RATE = 48000, VGM_HZ = 44100, SSG_PCM_LEVEL = 101, SSG_MAX_GAIN = 0x7C,
+    WT_MAX_RATE = 48000, VGM_HZ = 44100, SSG_PCM_LEVEL = 81, SSG_MAX_GAIN = 0x7C,
     FM_SETUP_TICKS = 24
 };
 
@@ -49,7 +50,7 @@ static struct {
     uint32_t clock, ssg_clock, fm_divisor;
     uint64_t envelope_start;
     uint8_t prescale, channels;
-    bool opna, adpcm, ssg_dirty;
+    bool opna, adpcm, ssg_dirty, defeated_fm6, defeated_pair_active;
 } opn;
 
 static const uint16_t wave_lengths[] = {4, 16, 64, 256};
@@ -257,6 +258,11 @@ static void tune_ch3_modulator(uint8_t *patch, unsigned op, uint16_t base,
     patch[5] = (uint8_t)((best << 4) | (patch[5] & 7u));
 }
 
+void opnma5_enable_defeated_fm6(void)
+{
+    opn.defeated_fm6 = true;
+}
+
 static ymu_status_t flush_fm(unsigned channel)
 {
     /* MA-5 cannot sum two modulators directly at the final carrier.
@@ -289,8 +295,24 @@ static ymu_status_t flush_fm(unsigned channel)
        carrier in ALG 6, so it can use the spare slot at 13/12 pitch. */
     const bool tune_third = opn.opna && alg == 6u && !split && !tune_pair && (keys & 4u) &&
                             (regs[0x34u + local] & 15u) == 13u;
+    /* Match the FM6 snare patch in We Mustn't Be Defeated!.
+       ALG 6 OP4 is a direct carrier. MULT 11 aliases to MULT 10 on MA-5. */
+    const bool tune_fourth = opn.defeated_fm6 && opn.opna && channel == 5u &&
+                             connection == 0x3Eu && frequency == 0x02B6u && (keys & 8u) &&
+                             regs[0x32u] == 0x39u && regs[0x3Au] == 0x31u &&
+                             regs[0x36u] == 0x7Au && regs[0x3Eu] == 0x0Bu;
+
+    /* This score never selects CH3 special mode. If it does, its native FM
+       channel retains its slot; the snare falls back to the normal mapping. */
+    const bool separate_snare = tune_fourth && (keys & 3u) == 3u &&
+                                !(opn.regs[0][0x27] & 0xC0u) &&
+                                (regs[0x42] & 127u) == 12u && (regs[0x4A] & 127u) == 21u;
+    if (opn.defeated_pair_active && ((channel == 5u && !separate_snare) || split)) {
+        (void)apply_fm(DEFEATED_PAIR_SLOT, 5u, 0u, 0u, NULL, false);
+        opn.defeated_pair_active = false;
+    }
     const uint8_t main_keys = separate_carriers ? 0u : alg == 5u ? keys & 6u :
-                              tune_pair ? keys & 3u : tune_third ? keys & 11u : keys;
+                              tune_pair ? keys & 3u : tune_third ? keys & 11u : separate_snare ? keys & 4u : tune_fourth ? keys & 7u : keys;
     ymu_status_t rc;
     if (tune_pair) {
         uint8_t patch[PATCH_BYTES] = {0x79u, 0u};
@@ -308,7 +330,8 @@ static ymu_status_t flush_fm(unsigned channel)
         for (unsigned i = 0; i < OPERATORS; ++i) {
             const unsigned op = order ? order[i] : i;
             uint8_t *dst = patch + 2u + i * 7u;
-            operator_patch(dst, regs, local, op, feedback, (keys & (1u << op)) && !(tune_third && op == 2u));
+            operator_patch(dst, regs, local, op, feedback, (keys & (1u << op)) &&
+                           !(tune_third && op == 2u) && !(tune_fourth && op == 3u) && !(separate_snare && op < 2u));
             if (split && op != 3u && (ch3_frequency(op) != frequency || base_native != base_ma5)) {
                 tune_ch3_modulator(dst, op, frequency, base_native, base_ma5);
             }
@@ -320,9 +343,15 @@ static ymu_status_t flush_fm(unsigned channel)
     }
     if (rc != YMU_OK) { return rc; }
 
-    const uint8_t fan_key = tune_third ? keys & 4u : tune_pair ? keys & 12u :
+    const uint8_t fan_key = tune_fourth ? keys & 8u : tune_third ? keys & 4u : tune_pair ? keys & 12u :
                             !split && alg == 5u ? keys & 8u : 0u;
-    if (tune_third) {
+    if (tune_fourth) {
+        uint8_t patch[PATCH_BYTES] = {0x79u, 0u};
+        patch[5] = 0xFCu;
+        operator_patch(patch + 9u, regs, local, 3u, feedback, true);
+        const uint16_t pitch = fm_scaled_pitch(frequency, 11u, 10u);
+        rc = apply_fm(FAN_SLOT + channel, channel, fan_key, pitch, patch, (restart & fan_key) != 0u);
+    } else if (tune_third) {
         uint8_t patch[PATCH_BYTES] = {0x79u, 0u};
         patch[5] = 0xFCu;
         operator_patch(patch + 9u, regs, local, 2u, feedback, true);
@@ -344,10 +373,22 @@ static ymu_status_t flush_fm(unsigned channel)
     } else {
         rc = apply_fm(FAN_SLOT + channel, channel, 0u, 0u, NULL, false);
     }
+
+    if (rc != YMU_OK) { return rc; }
+    if (separate_snare) {
+        uint8_t pair[PATCH_BYTES] = {0x79u, 0u};
+        operator_patch(pair + 2u, regs, local, 0u, 7u, true);
+        operator_patch(pair + 9u, regs, local, 1u, 0u, true);
+        pair[5] = 0u;
+        pair[19] = pair[26] = 0xFCu;
+        rc = apply_fm(DEFEATED_PAIR_SLOT, channel, keys & 3u, fm_pitch(frequency), pair, (restart & 3u) != 0u);
+        if (rc == YMU_OK) { opn.defeated_pair_active = true; }
+    }
     if (rc != YMU_OK || channel != CH3) { return rc; }
 
     const unsigned carriers = separate_carriers ? carrier_masks[alg] & keys : 0u;
     for (unsigned op = 0; op < OPERATORS; ++op) {
+        if (opn.defeated_pair_active && CH3_SLOT + op == DEFEATED_PAIR_SLOT) { continue; }
         const uint8_t key = (uint8_t)(carriers & (1u << op));
         if (!key) {
             (void)apply_fm(CH3_SLOT + op, channel, 0u, 0u, NULL, false);
@@ -745,7 +786,8 @@ void opnma5_stop(void)
 {
     for (uint8_t slot = 0; slot < sizeof opn.fm / sizeof opn.fm[0]; ++slot) {
         if (opn.fm[slot].keys) {
-            const uint8_t channel = slot < FM_CHANNELS ? slot : slot < FAN_SLOT ? CH3 : slot - FAN_SLOT;
+            const uint8_t channel = slot == DEFEATED_PAIR_SLOT && opn.defeated_pair_active ? 5u :
+                                    slot < FM_CHANNELS ? slot : slot < FAN_SLOT ? CH3 : slot - FAN_SLOT;
             ymu_note_off(slot, channel);
         }
     }

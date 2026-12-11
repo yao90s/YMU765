@@ -6,6 +6,6 @@ RAM 试听确认后将补偿用于正式版。主机以两种入口跑完 175 �
 
 - [寄存器与槽位检查](register-check.log)
 - [内存与流式播放回归](next-host-regression.csv)
-- [当前 Flash 版](../../YMU765_ART_PI2/README.md#当前-flash-版)
+- [当前 Flash 版](../../YMU765_ART_PI2/README.md#2026-12-11-lodi-载波补偿版)
 
 实板录音、原曲、镜像与备份保存在本地工程。

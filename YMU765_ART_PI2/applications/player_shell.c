@@ -118,7 +118,10 @@ static bool play_file(const char *path)
     clock.player = &player;
     if (format) {
         rt_kprintf("Playing %s\n", path);
-        const music_result_t result = music_play_audio(fd, (uint32_t)meta.st_size, format, &player);
+        const bool defeated = format == MUSIC_AUDIO_VGM &&
+            rt_strcasecmp(path, "/sdcard/opna/ed4/10 We Mustn't Be Defeated!.vgm") == 0;
+        const music_result_t result = defeated ? music_play_defeated_vgm_file(fd, (uint32_t)meta.st_size, &player)
+                                               : music_play_audio(fd, (uint32_t)meta.st_size, format, &player);
         close(fd);
         playback_result(result, &player);
         return result != MUSIC_CHIP_ERROR;

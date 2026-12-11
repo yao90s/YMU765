@@ -60,7 +60,7 @@ YM3526 沿用 OPL2 的 FM 和鼓组映射，并固定使用正弦波。双 YM381
 
 当前 Flash 版可从 TF 卡点播单芯片 YM2203 和 YM2608 的 VGM。FM 和 SSG 由 MA-5 硬件发声。OPNA 的 RIM 边鼓从波表 RAM 播放 PC-98 YM2608 样本，其余五路节奏使用 MA-5 ROM 波表。对于 `OPNA_VGM` 中的 `.vgz`，先解包成 `.vgm`。 [转译范围、解包命令与验证](doc/OPN与OPNA寄存器转译.md) · [两首白发魔女曲目的边鼓对照](doc/OPN与OPNA寄存器转译.md#白发魔女-opna-边鼓音色修复)
 
-已确认《Feel So Good》的 10:11 倍频和《Lodi》的 13 倍载波补偿。SSG 继续使用 WVT，保留共享噪声与方波门控。 [Feel So Good](doc/OPN与OPNA寄存器转译.md#feel-so-good-的-fm-鼓音补偿) · [Lodi](doc/OPN与OPNA寄存器转译.md#lodi-的-fm-载波倍频补偿) · [SSG](doc/OPN与OPNA寄存器转译.md#ssg-保留波表合成)
+当前版加入《We Mustn't Be Defeated!》的 FM6 主鼓点补偿，保留《Feel So Good》的 10:11 倍频和《Lodi》的 13 倍载波补偿。SSG 继续使用 WVT，波表幅度从 ±101 降至 ±81（约 20%），共享噪声、方波门控和包络不变。 [FM6 主鼓试听与验证](doc/OPN与OPNA寄存器转译.md#we-mustnt-be-defeated-的-fm6-主鼓点) · [SSG](doc/OPN与OPNA寄存器转译.md#ssg-保留波表合成)
 
 当前 Flash 版支持 OPNA ADPCM-B，采用试听确认的 1.20 倍增益。STM32 解码 VGM 内嵌的 Delta-T 采样，经 MA-5 的两个 PCM 流声部播放，并与同一芯片合成的 FM、SSG 和节奏混音。已验证的《Misty Blue》曲集位于 `/sdcard/opna/misty-blue`。 [Misty Blue 用法与验证](doc/OPN与OPNA寄存器转译.md#misty-blue-与-adpcm-b)
 
@@ -72,7 +72,7 @@ FM 音色修正版已随当前镜像烧录。它修正了算子总电平、包�
 
 用《Ai wa kirameki no naka ni》进一步验证了低电平顶镲、SSG 音量曲线与方波切换。 [指定曲目复核](doc/OPN与OPNA寄存器转译.md#ai-wa-kirameki-no-naka-ni-鼓点与-ssg-复核)
 
-SSG 整体音量经过三轮试听，按上一版依次下调约 5%、5% 和 10%。PCM8 波表幅度参数从 ±124 依次调到 ±118、±112 和 ±101。最终版的独立 SSG 实测振幅相对最初基线累计下降约 18%。 [各轮实测与录音 A/B](doc/OPN与OPNA寄存器转译.md#ssg-整体音量三轮调整)
+SSG 整体音量经过三轮试听，按上一版依次下调约 5%、5% 和 10%。PCM8 波表幅度参数从 ±124 依次调到 ±118、±112 和 ±101。第三轮的独立 SSG 实测振幅相对最初基线累计下降约 18%。 [各轮实测与录音 A/B](doc/OPN与OPNA寄存器转译.md#ssg-整体音量三轮调整) 当前版在 ±101 的基础上再降到 ±81。
 
 ### 数字音频播放
 
@@ -128,6 +128,19 @@ FM 音高和波表鼓速率按实际采样率补偿。MID 和 MMF 起播前设�
 3. 经 `USB-DBG` 接 RT-Thread 串口（UART4，115200 8N1），复位后先看 `YMU765 READBACK PASS: PLL=0d/43` 和 `sample rate=48015 Hz`，再听四个短音。若读回失败，固件打印 `rc`、`status` 和错误计数，然后重新把 YMU765 保持在复位。先核对供电、14.31 MHz 时钟、`/RST` 和数据线的位序，再量 `/CS`、`/RD`、`/WR`。
 
 ## 当前 Flash 版
+
+2026-12-11 烧录试听确认的 FM6 主鼓修正版。当前版加入《We Mustn't Be Defeated!》的 FM6 主鼓点补偿，保留《Feel So Good》的 10:11 倍频和《Lodi》的 13 倍载波补偿。SSG 继续使用 WVT，波表幅度从 ±101 降至 ±81（约 20%），共享噪声、方波门控和包络不变。 《Badot》和《Another Story of Heroes》的 TOM 及 ADPCM-B 1.20 倍增益保持原样。 [补偿说明与试听](doc/OPN与OPNA寄存器转译.md#we-mustnt-be-defeated-的-fm6-主鼓点) · [构建日志](build/opna-defeated-fm6-build.log)
+
+| 项目 | 记录 |
+| --- | --- |
+| 已烧录镜像大小 | 386,080 字节 |
+| SHA-256 | `cade18427232fa3b54c834e71f9fcd1f79330935735ba264aaa789156d34657b` |
+| 烧录与读回 | 写入 `0x70000000–0x7005FFFF` 六个应用扇区。重启后逐字节读回一致，内部 Bootloader 和后续扇区与备份一致。 |
+| 重启与 TF 卡 | 从 `VTOR=0x70000000` 启动，完整播放《We Mustn't Be Defeated!》。时长 115.811 秒，共 73,324 次 VGM 写入，以 49,688 Hz 输出，YMU765 通信错误为 0，播完回到待机。 [Flash 点播日志](build/opna-defeated-fm6-flash-playback.log) |
+
+已烧录镜像与烧录前备份（本地归档） · [烧录读回日志](build/opna-defeated-fm6-flash-program.log)
+
+### 2026-12-11 Lodi 载波补偿版
 
 2026-12-11 烧录《Lodi》试听确认的 FM 倍频补偿。该版保留《Feel So Good》的补偿，以及 ADPCM-B 1.20 倍增益。《Badot》和《Another Story of Heroes》的 TOM 沿用原参数，SSG 继续使用 WVT。 [补偿说明与试听](doc/OPN与OPNA寄存器转译.md#lodi-的-fm-载波倍频补偿) · [构建日志](build/opna-lodi-next-build.log)
 

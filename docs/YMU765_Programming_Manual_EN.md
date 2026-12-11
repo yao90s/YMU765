@@ -345,8 +345,8 @@ The VGM player schedules 44,100 VGM timing samples per second. The STM32 transla
 | Source | Implementation on MA-5 |
 | --- | --- |
 | OPL / OPL2 / OPL3 FM | Translate FNUM, BLOCK, envelopes, and connections. OPL3 four-operator pairs use FM16. Pure two-operator playback can use FM32. Some percussion voices use reference samples. |
-| YM2203 / YM2608 FM | Map registers to FM slots. OPNA algorithm 6 corrects the [10:11 pair](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#feel-so-good-的-fm-鼓音补偿) and the [13× carrier](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#lodi-的-fm-载波倍频补偿). |
-| OPN / OPNA SSG | WVT keeps the square wave and noise gating. The STM32 tracks shared noise and envelopes. |
+| YM2203 / YM2608 FM | Map registers to FM slots. Algorithm 6 corrects the [10:11 pair](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#feel-so-good-的-fm-鼓音补偿) and [13× carrier](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#lodi-的-fm-载波倍频补偿). The [FM6 snare pair](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#we-mustnt-be-defeated-的-fm6-主鼓点) uses its own slot. |
+| OPN / OPNA SSG | WVT keeps square-wave and noise gating. PCM8 amplitude drops from ±101 to ±81. |
 | OPNA six-part rhythm | Use a RAM sample for the rim shot and ROM wavetables for the other five voices. |
 | OPNA ADPCM-B | Load YM2608 samples from VGM `0x81` data blocks. The STM32 emulates the Delta-T playback registers, decodes the samples, and feeds PCM16 to the MA-5 left and right streams. |
 
@@ -378,7 +378,7 @@ The current Flash firmware multiplies decoded ADPCM-B amplitude by `1.20` (about
 | --- | --- |
 | Bus protocol and FM/PCM packets | [F407 host-side self-test](D500_YMU765_逆向分析报告.md#81-stm32f407-实机记录) checks soft reset, instant read, C4 key-on, RAM descriptors, and PCM start packets. |
 | F407 hardware bring-up, ROM piano, and MIDI/MMF | [F407 hardware results](D500_YMU765_逆向分析报告.md#81-stm32f407-实机记录) record PLL, pan, and custom patch readbacks and listening tests. |
-| ART-Pi2 PCM and OPNA | [PCM playback troubleshooting](../YMU765_ART_PI2/README.md#pcm-播放挂起排查) and [Flash playback log](../YMU765_ART_PI2/build/opn-adpcm-gain20-flash-playback.log). On 2026-12-10, the board played all 43.720 seconds of *Broken Beats* at 16% master volume with zero YMU765 communication errors. |
+| ART-Pi2 PCM and OPNA | [PCM troubleshooting](../YMU765_ART_PI2/README.md#pcm-播放挂起排查). On 2026-12-11, *We Mustn't Be Defeated!* played for 115.811 seconds from microSD with zero YMU765 errors. [Flash playback log](../YMU765_ART_PI2/build/opna-defeated-fm6-flash-playback.log) |
 | AL and HV | [SRAM test firmware, captures, and recordings](../YMU765_ART_PI2/doc/AL与HV实板验证.md). |
 
 Open questions include whether RAM at `0x6000` and above is independently addressable, the clearing rules for every bank and interrupt flag, native ADPCM packet formats, hardware control of LED and MTR, the complete AL and HV bit layouts, and the D500's actual PLL settings at 26 MHz.
