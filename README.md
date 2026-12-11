@@ -11,7 +11,7 @@
 | 资料 | 内容 |
 | --- | --- |
 | [ART-Pi2 使用说明](YMU765_ART_PI2/README.md) | 接线、14.31 MHz 时钟配置、TF 卡点播和当前 Flash 版。 |
-| [非官方编程手册（PDF）](output/pdf/YMU765_非官方编程手册.pdf) · [Markdown](docs/YMU765_非官方编程手册.md) | 寄存器速查、发包示例和上板排错。 |
+| [非官方编程手册（PDF）](output/pdf/YMU765_非官方编程手册.pdf) · [Markdown](docs/YMU765_非官方编程手册.md) · 英文 [PDF](output/pdf/YMU765_Programming_Manual_EN.pdf) / [Markdown](docs/YMU765_Programming_Manual_EN.md) | 寄存器速查、发包示例和上板排错。 |
 | [SGH-D500 逆向分析](docs/D500_YMU765_逆向分析报告.md) | 原理图线索、总线协议、初始化顺序和早期实板记录。 |
 | [OPN／OPNA 转译](YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md) · [OPL 鼓通道](YMU765_ART_PI2/doc/OPL鼓通道转译修改建议.md) | FM、波表、节奏与 YM2608 ADPCM-B 的实现和边界。 |
 | [AL／HV 实板验证](YMU765_ART_PI2/doc/AL与HV实板验证.md) · [ADPCM-B 验证数据](output/opn-adpcm/) | 滤波包络、语音参数、主机回归与实板测量。 |

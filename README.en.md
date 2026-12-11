@@ -8,12 +8,12 @@ The entire project was developed with the help of large AI models, including rev
 
 ## Documentation
 
-The technical guides and programming manual linked below are in Chinese.
+The programming manual is available in English and Simplified Chinese. The other technical guides linked below are in Chinese.
 
 | Resource | What it covers |
 | --- | --- |
 | [ART-Pi2 user guide](YMU765_ART_PI2/README.md) | Wiring, 14.31 MHz clock configuration, microSD playback, and the current firmware flashed to the board. |
-| [Unofficial programming manual (PDF)](output/pdf/YMU765_非官方编程手册.pdf) · [Markdown](docs/YMU765_非官方编程手册.md) | Register reference, command packet examples, and hardware troubleshooting. |
+| Unofficial programming manual · English [PDF](output/pdf/YMU765_Programming_Manual_EN.pdf) / [Markdown](docs/YMU765_Programming_Manual_EN.md) · Chinese [PDF](output/pdf/YMU765_非官方编程手册.pdf) / [Markdown](docs/YMU765_非官方编程手册.md) | Register reference, command packet examples, and hardware troubleshooting. |
 | [SGH-D500 reverse-engineering report](docs/D500_YMU765_逆向分析报告.md) | Schematic findings, bus protocol, initialization sequence, and early hardware tests. |
 | [OPN and OPNA register translation](YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md) · [OPL percussion](YMU765_ART_PI2/doc/OPL鼓通道转译修改建议.md) | Implementation and limitations of FM, wavetable synthesis, percussion, and YM2608 ADPCM-B. |
 | [AL and HV hardware tests](YMU765_ART_PI2/doc/AL与HV实板验证.md) · [ADPCM-B test data](output/opn-adpcm/) | Filter envelopes, speech parameters, host-side regression tests, and hardware measurements. |
