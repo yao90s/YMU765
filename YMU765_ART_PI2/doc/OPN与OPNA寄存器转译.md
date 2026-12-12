@@ -8,11 +8,17 @@ ART-Pi2 当前 Flash 版识别 VGM 头的 YM2203、YM2608 时钟和 `0x55`、`0x
 | --- | --- |
 | FM | YM2203 三轨，YM2608 六轨。转译 FNUM／BLOCK、倍频、失谐、反馈、总电平、包络和按键，YM2608 还转译左右声像。算法 5 使用两个 MA-5 FM 槽实现三条调制支路，OPNA 算法 6 的 10:11 倍频支路和 13 倍直达载波分别用独立 FM 槽补偿。算法 2／3 仍使用近似连接。 |
 | 第 3 通道分频 | 按原算法区分载波与调制算子。载波保持各自的音高，调制频率按 MA-5 可用倍频近似。 |
-| SSG | 三路波表方波、共享噪声及共享包络。方波与噪声同时打开时使用门控波表，包络随 VGM 事件更新。PCM8 波表幅度参数为 ±81。 |
+| SSG | 三路波表方波、共享噪声及共享包络。方波与噪声同时打开时使用门控波表，包络随播放时序更新。PCM8 波表幅度参数为 ±81。 |
 | OPNA 节奏 | 六路均使用 MA-5 波表。边鼓读取波表 RAM 中的 PC-98 YM2608 样本，其余五路使用 ROM，转译节奏电平、左右声像和强制消音。 |
-| OPNA ADPCM-B | 支持 VGM `0x81` Delta-T 采样块及 YM2608 外部存储回放。转译起止地址、循环和复位，按 VGM 时间更新 Delta-N 速率、音量和左右声像。 |
+| OPNA ADPCM-B | 从 VGM `0x81` 数据块或 S98 寄存器写入装入 Delta-T 采样。转译起止地址、循环和复位，按曲目时基更新 Delta-N 速率、音量和左右声像。 |
 
-目前的转译范围未包含 ADPCM CPU 直送、录音、外部 RAM 写入命令、硬件 LFO、CSM 定时器触发、FM 算子 SSG-EG 和双芯片。 [MA-5 音色手册](https://manuals.plus/m/66bfe529849a714a1d213edf827619a5c58de8170e50de271d0a9ea7e8cb2892.pdf#page=62) · [转译代码](../applications/opnma5.c)
+ADPCM CPU 直送、录音、硬件 LFO、CSM 定时器触发、FM 算子 SSG-EG 和双芯片暂未支持。 [MA-5 音色手册](https://manuals.plus/m/66bfe529849a714a1d213edf827619a5c58de8170e50de271d0a9ea7e8cb2892.pdf#page=62) · [转译代码](../applications/opnma5.c)
+
+## S98 与 ADPCM-B
+
+S98 按文件头的时基解释单步与变长等待命令，再把寄存器事件送进共用的转译器。YM2608 的扩展端口 `0x100` 选择外部 RAM 写入模式，`0x108` 逐字节写入采样，地址按起始、结束和限制寄存器推进。STM32 解码后向 YMU765 的左右 PCM 流声部上传 PCM16。集中在曲头的采样写入先于播放计时，较大的采样库使用 512 KiB PSRAM 备用堆。 [S98 播放入口](../README.md#opn-与-opna-硬件转译) · [Delta-T 实现](../applications/opna_adpcm.c)
+
+2026-12-12 的 Flash 版重启后从 TF 卡完整播放 `Sample_05 (OPNA+ADPCM).s98`，处理 422,510 次寄存器写入，238.680 秒后回到待机。YMU765 通信错误为 0。6 首含 ADPCM-B 的样曲在 PC 仿真中与等价 VGM 数据块生成相同的双声道 PCM 校验值。 [Flash 验证](../build/s98-flash-playback.log)
 
 ## Feel So Good 的 FM 鼓音补偿
 
@@ -40,7 +46,7 @@ MA-5 原四算子路由中，关掉或降低反馈对 OP1→OP2 分轨的影响�
 
 以 ymfm 的 YM2608 渲染作参考，比较六个稳定主鼓点的前 70 ms。六段归一化频带占比差的绝对值之和取半，再取六拍中位数，结果从 30.51 降到 12.75 个百分点（约 58%）。3.5–11 kHz 能量占比由 0.35% 恢复到 12.62%，软件参考为 7.83%，新版这一段仍稍强。RAM 混音经实板试听确认后纳入正式版。 [支路扫档](../../output/defeated-fm6-feedback/sweep-measurements.json) · [FM6 六拍测量](../../output/defeated-fm6-feedback/fm6-full-measurements.json) · [寄存器回归](../../output/defeated-fm6-feedback/release-register-check.log)
 
-2026-12-11 写入外部 Flash 并逐字节读回一致。重启后从 TF 卡完整播放 115.811 秒，共 73,324 次 VGM 写入，以 49,688 Hz 输出，YMU765 通信错误为 0，播完回到待机。 [当前 Flash 版](../README.md#当前-flash-版) · [播放日志](../build/opna-defeated-fm6-flash-playback.log)
+2026-12-11 写入外部 Flash 并逐字节读回一致。重启后从 TF 卡完整播放 115.811 秒，共 73,324 次 VGM 写入，以 49,688 Hz 输出，YMU765 通信错误为 0，播完回到待机。 [当时的 Flash 版](../README.md#2026-12-11-fm6-主鼓版) · [播放日志](../build/opna-defeated-fm6-flash-playback.log)
 
 ## SSG 保留波表合成
 

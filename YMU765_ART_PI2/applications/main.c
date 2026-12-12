@@ -1,6 +1,7 @@
 #include <rtthread.h>
 #include "stm32h7rsxx.h"
 #include "stm32h7rsxx_hal.h"
+#include "psram_port.h"
 #include "ymu765.h"
 #include "ymu765_bus.h"
 
@@ -40,6 +41,15 @@ static int protect_unused_gfxmmu(void)
 }
 /* Run after the BSP configures its MPU regions and before device/app init. */
 INIT_PREV_EXPORT(protect_unused_gfxmmu);
+
+static int init_music_heap(void)
+{
+    static struct rt_memheap music_heap;
+    /* The ART-Pi2 bootloader maps PSRAM. The RT-Thread system heap can
+       fall back here when a track fills the internal SRAM with samples. */
+    return rt_memheap_init(&music_heap, "music", (void *)PSRAM_BANK_ADDR, 512u * 1024u);
+}
+INIT_PREV_EXPORT(init_music_heap);
 
 int main(void)
 {

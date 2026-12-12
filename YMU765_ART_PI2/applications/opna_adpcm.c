@@ -12,9 +12,9 @@ struct opna_adpcm {
     uint8_t *pages[OPNA_ADPCM_RAM_BYTES / PAGE_BYTES];
     uint8_t regs[14], prescale;
     uint32_t clock, output_rate, clock_phase, clock_period;
-    uint32_t nibble, fraction, step;
+    uint32_t nibble, fraction, step, upload_address;
     int32_t accumulator, previous, sample;
-    bool active, latch;
+    bool active, latch, upload_complete;
 };
 
 opna_adpcm_t *opna_adpcm_create(uint32_t clock, uint32_t output_rate)
@@ -76,6 +76,27 @@ static void restart(opna_adpcm_t *adpcm)
     adpcm->step = STEP_MIN;
 }
 
+static music_result_t write_sample_ram(opna_adpcm_t *adpcm, uint8_t value)
+{
+    if (adpcm->upload_complete || (adpcm->regs[1] & 1u)) { return MUSIC_OK; }
+    const unsigned shift = address_shift(adpcm);
+    /* Start, end and limit may be programmed after entering write mode. */
+    if (adpcm->upload_address == UINT32_MAX) {
+        adpcm->upload_address = word(adpcm, 2) << shift;
+    }
+    const uint32_t offset = adpcm->upload_address & (OPNA_ADPCM_RAM_BYTES - 1u);
+    const music_result_t result = opna_adpcm_load(adpcm, offset, &value, 1);
+    if (result != MUSIC_OK) { return result; }
+    ++adpcm->upload_address;
+    if (adpcm->upload_address == (word(adpcm, 4) + 1u) << shift) {
+        adpcm->upload_address = UINT32_MAX;
+        adpcm->upload_complete = (adpcm->regs[0] & REPEAT) != 0;
+    } else if (adpcm->upload_address == (word(adpcm, 0x0C) + 1u) << shift) {
+        adpcm->upload_address = 0;
+    }
+    return MUSIC_OK;
+}
+
 music_result_t opna_adpcm_write(opna_adpcm_t *adpcm, uint16_t address, uint8_t value)
 {
     if (address >= 0x2Du && address <= 0x2Fu) {
@@ -97,6 +118,10 @@ music_result_t opna_adpcm_write(opna_adpcm_t *adpcm, uint16_t address, uint8_t v
         adpcm->fraction = 0;
         adpcm->previous = adpcm->sample = 0;
         adpcm->latch = adpcm->active;
+        adpcm->upload_address = UINT32_MAX;
+        adpcm->upload_complete = false;
+    } else if (reg == 8u && (adpcm->regs[0] & (START | RECORD | EXTERNAL | RESET)) == (RECORD | EXTERNAL)) {
+        return write_sample_ram(adpcm, value);
     }
     return MUSIC_OK;
 }

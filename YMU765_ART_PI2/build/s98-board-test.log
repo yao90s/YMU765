@@ -1,0 +1,22 @@
+TF readback matched all 8 NAS files byte-for-byte.
+WARNING:pyocd.coresight.rom_table:Invalid coresight component, cidr=0x0
+ERROR:pyocd.coresight.rom_table:Error attempting to probe CoreSight component referenced by ROM table entry #5: Memory transfer fault (read) @ 0xe00f0fd0-0xe00f0fff
+SRAM image readback matched: 389888 bytes
+Using previously verified originals on the TF card.
+music_list found all 8 S98 files.
+Playing /sdcard/s98-demo/Sample_06 (OPNA+ADPCM).s98 for transport smoke test.
+result=1, events=178902, duration=3047 ms, Fs=49688, chip errors=0
+Playing /sdcard/s98-demo/Sample_07 (OPNA+ADPCM).s98 for transport smoke test.
+result=1, events=142644, duration=3426 ms, Fs=49688, chip errors=0
+Playing /sdcard/s98-demo/OPNA_DEMO.s98, expected 69.134 s
+result=0, events=36240, duration=69133 ms, Fs=49688, chip errors=0
+Playing /sdcard/s98-demo/Sample_05 (OPNA+ADPCM).s98, expected 238.680 s
+result=0, events=422510, duration=238680 ms, Fs=49688, chip errors=0
+Playing /sdcard/pal/MUSIC_03.vgm, expected 3.186 s
+result=0, events=667, duration=3185 ms, Fs=49688, chip errors=0
+Player idle, SRAM image active, installed Flash verified unchanged.
+WARNING:pyocd.coresight.rom_table:Invalid coresight component, cidr=0x0
+ERROR:pyocd.coresight.rom_table:Error attempting to probe CoreSight component referenced by ROM table entry #5: Memory transfer fault (read) @ 0xe00f0fd0-0xe00f0fff
+Stopped after 2017 ms, 177904 events, zero chip errors.
+Stopped after 2400 ms, 142111 events, zero chip errors.
+Verified @6, next to Sample_07 and stop. SRAM player is ready.

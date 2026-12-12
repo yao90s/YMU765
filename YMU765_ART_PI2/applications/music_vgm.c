@@ -24,8 +24,8 @@ typedef enum { VGM_WRITE, VGM_WAIT, VGM_ADPCM_DATA, VGM_END } vgm_event_kind_t;
 typedef struct {
     vgm_event_kind_t kind;
     vgm_chip_t chip;
-    uint32_t block_size;
-    uint16_t address, ticks;
+    uint32_t block_size, ticks;
+    uint16_t address;
     uint8_t value;
 } vgm_event_t;
 
@@ -34,10 +34,11 @@ typedef struct {
     int fd;
     uint32_t size, position, end, clock;
     uint32_t declared_ticks;
+    uint32_t s98_divisor, s98_whole, s98_fraction, s98_remainder;
     uint32_t cache_start, cache_length;
     uint8_t cache[VGM_READ_BYTES];
     vgm_chip_t chip;
-    bool dual_opl2, split_opl2, io_error, legacy_eof, defeated_fm6;
+    bool dual_opl2, split_opl2, io_error, legacy_eof, defeated_fm6, s98;
 } vgm_stream_t;
 
 typedef struct {
@@ -106,9 +107,9 @@ static music_result_t bad_read(const vgm_stream_t *stream)
     return stream->io_error ? MUSIC_IO_ERROR : MUSIC_INVALID;
 }
 
-static music_result_t read_event(vgm_stream_t *stream, vgm_event_t *event);
+static music_result_t read_vgm_event(vgm_stream_t *stream, vgm_event_t *event);
 
-static music_result_t parse_header(vgm_stream_t *stream)
+static music_result_t parse_vgm_header(vgm_stream_t *stream)
 {
     uint8_t header[0x60] = {0};
     if (stream->size < 0x40) { return MUSIC_INVALID; }
@@ -146,7 +147,7 @@ static music_result_t parse_header(vgm_stream_t *stream)
     if (chips > 1u) {
         vgm_event_t first;
         do {
-            const music_result_t result = read_event(stream, &first);
+            const music_result_t result = read_vgm_event(stream, &first);
             if (result != MUSIC_OK) { return result; }
         } while (first.kind == VGM_WAIT || first.kind == VGM_ADPCM_DATA);
         if (first.kind == VGM_END) { return MUSIC_INVALID; }
@@ -165,7 +166,7 @@ static music_result_t parse_header(vgm_stream_t *stream)
     return MUSIC_OK;
 }
 
-static music_result_t read_event(vgm_stream_t *stream, vgm_event_t *event)
+static music_result_t read_vgm_event(vgm_stream_t *stream, vgm_event_t *event)
 {
     uint8_t opcode, bytes[6];
     if (!read_vgm(stream, &opcode, 1)) { return bad_read(stream); }
@@ -213,6 +214,99 @@ static music_result_t read_event(vgm_stream_t *stream, vgm_event_t *event)
     return MUSIC_OK;
 }
 
+static music_result_t parse_s98_header(vgm_stream_t *stream)
+{
+    uint8_t header[0x20];
+    if (!read_vgm(stream, header, sizeof header)) { return bad_read(stream); }
+    const uint8_t version = header[3];
+    if (memcmp(header, "S98", 3) != 0 || (version != '0' && version != '1' && version != '3') ||
+        le32(header + 0x0C) != 0u) {
+        return MUSIC_UNSUPPORTED;
+    }
+    const uint32_t tag = le32(header + 0x10), start = le32(header + 0x14);
+    if (start < sizeof header || start >= stream->size || tag > stream->size) { return MUSIC_INVALID; }
+    if (tag >= start && tag != 0u) { stream->end = tag; }
+    if (start >= stream->end) { return MUSIC_INVALID; }
+
+    /* Older logs and S983 files without a table use the PC-98 OPNA clock. */
+    stream->chip = VGM_YM2608;
+    stream->clock = 7987200u;
+    const uint32_t devices = version == '3' ? le32(header + 0x1C) : 0u;
+    if (devices > (start - sizeof header) / 16u) { return MUSIC_INVALID; }
+    if (devices > 1u) { return MUSIC_UNSUPPORTED; }
+    if (devices) {
+        uint8_t device[16];
+        if (!read_vgm(stream, device, sizeof device)) { return bad_read(stream); }
+        switch (le32(device)) {
+        case 2: stream->chip = VGM_YM2203; break;
+        case 4: stream->chip = VGM_YM2608; break;
+        case 7: stream->chip = VGM_YM3526; break;
+        case 8: stream->chip = VGM_YM3812; break;
+        case 9: stream->chip = VGM_YMF262; break;
+        default: return MUSIC_UNSUPPORTED;
+        }
+        stream->clock = le32(device + 4);
+        if (!stream->clock || stream->clock > VGM_CLOCK_MASK) { return MUSIC_INVALID; }
+    }
+    const uint32_t numerator = version != '0' ? le32(header + 4) : 0u;
+    const uint32_t denominator = version == '3' ? le32(header + 8) : 0u;
+    const uint64_t unit = (uint64_t)(numerator ? numerator : 10u) * VGM_TIMEBASE;
+    stream->s98_divisor = denominator ? denominator : 1000u;
+    const uint64_t whole = unit / stream->s98_divisor;
+    if (whole > UINT32_MAX) { return MUSIC_UNSUPPORTED; }
+    stream->s98_whole = (uint32_t)whole;
+    stream->s98_fraction = (uint32_t)(unit % stream->s98_divisor);
+    stream->position = start;
+    return MUSIC_OK;
+}
+
+static music_result_t read_s98_event(vgm_stream_t *stream, vgm_event_t *event)
+{
+    uint8_t opcode;
+    if (!read_vgm(stream, &opcode, 1)) { return bad_read(stream); }
+    if (opcode <= 1u) {
+        uint8_t bytes[2];
+        if (!read_vgm(stream, bytes, sizeof bytes)) { return bad_read(stream); }
+        event->kind = VGM_WRITE;
+        event->chip = stream->chip;
+        event->address = (uint16_t)((opcode << 8) | bytes[0]);
+        event->value = bytes[1];
+        return MUSIC_OK;
+    }
+    if (opcode == 0xFDu) {
+        event->kind = VGM_END;
+        return MUSIC_OK;
+    }
+    uint32_t syncs = 1u;
+    if (opcode == 0xFEu) {
+        uint8_t byte;
+        syncs = 0;
+        for (unsigned shift = 0; ; shift += 7u) {
+            if (!read_vgm(stream, &byte, 1)) { return bad_read(stream); }
+            if (shift == 28u && byte > 15u) { return MUSIC_INVALID; }
+            syncs |= (uint32_t)(byte & 127u) << shift;
+            if (!(byte & 128u)) { break; }
+        }
+        if (syncs > UINT32_MAX - 2u) { return MUSIC_INVALID; }
+        syncs += 2u;
+    } else if (opcode != 0xFFu) {
+        return MUSIC_INVALID;
+    }
+    /* Carry the fractional part across waits so tempo does not drift. */
+    const uint64_t fraction = (uint64_t)syncs * stream->s98_fraction + stream->s98_remainder;
+    const uint64_t ticks = (uint64_t)syncs * stream->s98_whole + fraction / stream->s98_divisor;
+    if (ticks > UINT32_MAX) { return MUSIC_UNSUPPORTED; }
+    stream->s98_remainder = (uint32_t)(fraction % stream->s98_divisor);
+    event->kind = VGM_WAIT;
+    event->ticks = (uint32_t)ticks;
+    return MUSIC_OK;
+}
+
+static music_result_t read_event(vgm_stream_t *stream, vgm_event_t *event)
+{
+    return stream->s98 ? read_s98_event(stream, event) : read_vgm_event(stream, event);
+}
+
 static music_result_t find_adpcm(vgm_stream_t *vgm, bool *found)
 {
     if (vgm->chip != VGM_YM2608) { return MUSIC_OK; }
@@ -229,6 +323,7 @@ static music_result_t find_adpcm(vgm_stream_t *vgm, bool *found)
         }
     }
     vgm->position = start;
+    vgm->s98_remainder = 0;
     return result;
 }
 
@@ -267,6 +362,7 @@ static music_result_t advance_adpcm(vgm_adpcm_t *adpcm)
     case VGM_ADPCM_DATA:
         return load_adpcm_block(adpcm, event.block_size);
     case VGM_WAIT:
+        if (adpcm->ticks + event.ticks > UINT64_MAX / 1000000u) { return MUSIC_INVALID; }
         adpcm->ticks += event.ticks;
         adpcm->next_frame = (adpcm->ticks * adpcm->output_rate + 2u * VGM_TIMEBASE - 1u) / (2u * VGM_TIMEBASE);
         break;
@@ -379,6 +475,21 @@ static music_result_t wait_adpcm(vgm_adpcm_t *adpcm, music_player_t *player, uin
     return wait_adpcm_time(adpcm, player, ticks) ? MUSIC_OK : MUSIC_STOPPED;
 }
 
+static music_result_t start_output(vgm_adpcm_t *adpcm, music_player_t *player)
+{
+    music_output_enable(player);
+    if (!adpcm) { return MUSIC_OK; }
+    const music_result_t result = wait_adpcm(adpcm, player, 0);
+    if (result != MUSIC_OK) { return result; }
+    for (unsigned ch = 0; ch < 2; ++ch) {
+        const uint8_t mixer = OPNA_ADPCM_MIXER_CHANNEL + ch;
+        ymu_set_channel_panpot(mixer, ch ? 0x7Cu : 0u);
+        ymu_pcm_start_pitch(ch, mixer, OPNA_ADPCM_DESC_BASE + ch * 16u, 0x7Cu, 0x1000u);
+    }
+    adpcm->last_poll = adpcm->last_motion = rt_tick_get();
+    return MUSIC_OK;
+}
+
 static music_result_t play_fm(vgm_stream_t *vgm, vgm_adpcm_t *adpcm, music_player_t *player)
 {
     const uint32_t errors = ymu_err_count;
@@ -404,26 +515,20 @@ static music_result_t play_fm(vgm_stream_t *vgm, vgm_adpcm_t *adpcm, music_playe
         init = opl2ma5_init(clock);
     }
     if (init != YMU_OK) { music_output_disable(player); return MUSIC_CHIP_ERROR; }
+    if (vgm->s98 || adpcm) { music_output_disable(player); }
+    if (vgm->s98 && vgm->chip == VGM_YM2608) { opnma5_write(0x29u, 0x80u, 0); }
     if (adpcm) {
-        music_output_disable(player);
         const music_result_t setup = prepare_adpcm(adpcm, rate);
         if (setup != MUSIC_OK) { return setup; }
     }
-    music_output_enable(player);
-
-    music_result_t result = adpcm ? wait_adpcm(adpcm, player, 0) : MUSIC_OK;
-    if (adpcm && result == MUSIC_OK) {
-        for (unsigned ch = 0; ch < 2; ++ch) {
-            const uint8_t mixer = OPNA_ADPCM_MIXER_CHANNEL + ch;
-            ymu_set_channel_panpot(mixer, ch ? 0x7Cu : 0u);
-            ymu_pcm_start_pitch(ch, mixer, OPNA_ADPCM_DESC_BASE + ch * 16u, 0x7Cu, 0x1000u);
-        }
-        adpcm->last_poll = adpcm->last_motion = rt_tick_get();
-    }
+    /* S98 logs often upload the entire sample bank at time zero. Process
+       those writes on both cursors before starting the live PCM ring. */
+    bool started = !vgm->s98;
+    music_result_t result = started ? start_output(adpcm, player) : MUSIC_OK;
     uint64_t ticks = 0;
     bool pending = false, ended = false;
     while (result == MUSIC_OK) {
-        if (!adpcm && !music_wait(player, ticks * 1000000u / VGM_TIMEBASE)) {
+        if (started && !adpcm && !music_wait(player, ticks * 1000000u / VGM_TIMEBASE)) {
             result = MUSIC_STOPPED;
             break;
         }
@@ -467,6 +572,12 @@ static music_result_t play_fm(vgm_stream_t *vgm, vgm_adpcm_t *adpcm, music_playe
             ended = true;
             break;
         }
+        if (ticks + event.ticks > UINT64_MAX / 1000000u) { result = MUSIC_INVALID; break; }
+        if (!started) {
+            result = start_output(adpcm, player);
+            if (result != MUSIC_OK) { break; }
+            started = true;
+        }
         ticks += event.ticks;
         if (adpcm) { result = wait_adpcm(adpcm, player, ticks); }
     }
@@ -484,7 +595,8 @@ static music_result_t play_fm(vgm_stream_t *vgm, vgm_adpcm_t *adpcm, music_playe
     return ended ? MUSIC_OK : MUSIC_STOPPED;
 }
 
-static music_result_t play_vgm(const uint8_t *data, int fd, uint32_t size, music_player_t *player, bool defeated_fm6)
+static music_result_t play_register_log(const uint8_t *data, int fd, uint32_t size, music_player_t *player,
+                                        bool defeated_fm6, bool s98)
 {
     vgm_stream_t *stream = rt_calloc(1, sizeof *stream);
     if (!stream) { return MUSIC_NO_MEMORY; }
@@ -493,7 +605,8 @@ static music_result_t play_vgm(const uint8_t *data, int fd, uint32_t size, music
     stream->size = size;
     stream->end = size;
     stream->defeated_fm6 = defeated_fm6;
-    music_result_t result = parse_header(stream);
+    stream->s98 = s98;
+    music_result_t result = s98 ? parse_s98_header(stream) : parse_vgm_header(stream);
     bool uses_adpcm = false;
     if (result == MUSIC_OK) { result = find_adpcm(stream, &uses_adpcm); }
     vgm_adpcm_t *adpcm = NULL;
@@ -513,15 +626,25 @@ static music_result_t play_vgm(const uint8_t *data, int fd, uint32_t size, music
 
 music_result_t music_play_vgm(const uint8_t *data, size_t size, music_player_t *player)
 {
-    return size <= INT32_MAX ? play_vgm(data, -1, (uint32_t)size, player, false) : MUSIC_INVALID;
+    return size <= INT32_MAX ? play_register_log(data, -1, (uint32_t)size, player, false, false) : MUSIC_INVALID;
 }
 
 music_result_t music_play_vgm_file(int fd, uint32_t size, music_player_t *player)
 {
-    return size <= INT32_MAX ? play_vgm(NULL, fd, size, player, false) : MUSIC_INVALID;
+    return size <= INT32_MAX ? play_register_log(NULL, fd, size, player, false, false) : MUSIC_INVALID;
 }
 
 music_result_t music_play_defeated_vgm_file(int fd, uint32_t size, music_player_t *player)
 {
-    return size == 316454u ? play_vgm(NULL, fd, size, player, true) : music_play_vgm_file(fd, size, player);
+    return size == 316454u ? play_register_log(NULL, fd, size, player, true, false) : music_play_vgm_file(fd, size, player);
+}
+
+music_result_t music_play_s98(const uint8_t *data, size_t size, music_player_t *player)
+{
+    return size <= INT32_MAX ? play_register_log(data, -1, (uint32_t)size, player, false, true) : MUSIC_INVALID;
+}
+
+music_result_t music_play_s98_file(int fd, uint32_t size, music_player_t *player)
+{
+    return size <= INT32_MAX ? play_register_log(NULL, fd, size, player, false, true) : MUSIC_INVALID;
 }

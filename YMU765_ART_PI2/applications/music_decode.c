@@ -137,6 +137,7 @@ music_result_t music_play_audio(int fd, uint32_t size, music_audio_format_t form
     case MUSIC_AUDIO_FLAC: return play_flac(&file, player);
     case MUSIC_AUDIO_M4A: return music_play_m4a(fd, size, player);
     case MUSIC_AUDIO_VGM: return music_play_vgm_file(fd, size, player);
+    case MUSIC_AUDIO_S98: return music_play_s98_file(fd, size, player);
     default: return MUSIC_UNSUPPORTED;
     }
 }

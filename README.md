@@ -16,7 +16,9 @@
 | [OPN／OPNA 转译](YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md) · [OPL 鼓通道](YMU765_ART_PI2/doc/OPL鼓通道转译修改建议.md) | FM、波表、节奏与 YM2608 ADPCM-B 的实现和边界。 |
 | [AL／HV 实板验证](YMU765_ART_PI2/doc/AL与HV实板验证.md) · [ADPCM-B 验证数据](output/opn-adpcm/) | 滤波包络、语音参数、主机回归与实板测量。 |
 
-当前版加入《We Mustn't Be Defeated!》的 FM6 主鼓点补偿，保留《Feel So Good》的 10:11 倍频和《Lodi》的 13 倍载波补偿。SSG 继续使用 WVT，波表幅度从 ±101 降至 ±81（约 20%），共享噪声、方波门控和包络不变。重启后从 TF 卡完整播放 115.811 秒，共 73,324 次 VGM 写入，以 49,688 Hz 输出，YMU765 通信错误为 0，播完回到待机。 [当前 Flash 版](YMU765_ART_PI2/README.md#当前-flash-版) · [FM6 补偿与测量](YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#we-mustnt-be-defeated-的-fm6-主鼓点)
+当前 ART-Pi2 Flash 版支持从 TF 卡直接播放 S98，包含 OPNA 的 ADPCM-B 采样。复位后完整播放 `Sample_05 (OPNA+ADPCM).s98`，历时 238.680 秒，共 422,510 次写入，YMU765 通信错误为 0。 [当前 Flash 版](YMU765_ART_PI2/README.md#当前-flash-版) · [S98 播放与验证](YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#s98-与-adpcm-b)
+
+2026-12-11 版加入《We Mustn't Be Defeated!》的 FM6 主鼓点补偿，保留《Feel So Good》的 10:11 倍频和《Lodi》的 13 倍载波补偿。SSG 继续使用 WVT，波表幅度从 ±101 降至 ±81（约 20%），共享噪声、方波门控和包络不变。重启后从 TF 卡完整播放 115.811 秒，共 73,324 次 VGM 写入，以 49,688 Hz 输出，YMU765 通信错误为 0，播完回到待机。 [FM6 Flash 版](YMU765_ART_PI2/README.md#2026-12-11-fm6-主鼓版) · [FM6 补偿与测量](YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#we-mustnt-be-defeated-的-fm6-主鼓点)
 
 《Misty Blue》的 OPNA ADPCM-B 由 STM32 解码，再用 YMU765 播放双声道 PCM16。留档 Flash 版的增益为 **1.20 倍**。《Broken Beats》从 TF 卡完整播放 43.720 秒，处理 4,373 次 VGM 写入，YMU765 通信错误为 0。[Flash 验证摘要](YMU765_ART_PI2/build/opn-adpcm-gain20-flash-playback.log)
 

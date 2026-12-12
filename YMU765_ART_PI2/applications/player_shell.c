@@ -74,6 +74,7 @@ static music_audio_format_t audio_format(const char *extension)
     if (rt_strcasecmp(extension, ".m4a") == 0) { return MUSIC_AUDIO_M4A; }
     if (rt_strcasecmp(extension, ".flac") == 0) { return MUSIC_AUDIO_FLAC; }
     if (rt_strcasecmp(extension, ".vgm") == 0) { return MUSIC_AUDIO_VGM; }
+    if (rt_strcasecmp(extension, ".s98") == 0) { return MUSIC_AUDIO_S98; }
     return MUSIC_AUDIO_NONE;
 }
 

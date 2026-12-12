@@ -11,7 +11,8 @@ typedef enum {
 } music_result_t;
 
 typedef enum {
-    MUSIC_AUDIO_NONE, MUSIC_AUDIO_WAV, MUSIC_AUDIO_MP3, MUSIC_AUDIO_M4A, MUSIC_AUDIO_FLAC, MUSIC_AUDIO_VGM
+    MUSIC_AUDIO_NONE, MUSIC_AUDIO_WAV, MUSIC_AUDIO_MP3, MUSIC_AUDIO_M4A, MUSIC_AUDIO_FLAC, MUSIC_AUDIO_VGM,
+    MUSIC_AUDIO_S98
 } music_audio_format_t;
 
 typedef struct {
@@ -33,6 +34,8 @@ music_result_t music_play_wav(int fd, uint32_t size, music_player_t *player);
 music_result_t music_play_vgm(const uint8_t *data, size_t size, music_player_t *player);
 music_result_t music_play_vgm_file(int fd, uint32_t size, music_player_t *player);
 music_result_t music_play_defeated_vgm_file(int fd, uint32_t size, music_player_t *player);
+music_result_t music_play_s98(const uint8_t *data, size_t size, music_player_t *player);
+music_result_t music_play_s98_file(int fd, uint32_t size, music_player_t *player);
 music_result_t music_play_audio(int fd, uint32_t size, music_audio_format_t format, music_player_t *player);
 void music_output_enable(music_player_t *player);
 void music_output_update(music_player_t *player);

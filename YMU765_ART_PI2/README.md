@@ -8,7 +8,7 @@
 
 ## TF 卡播放器
 
-把 `.mid`、`.vgm`、`.mmf`、`.wav`、`.mp3`、`.m4a` 或 `.flac` 文件复制到 FAT32 TF 卡，插入 ART-Pi2 的 TF 卡槽。板上的 SDMMC1 通过官方 BSP 自动把卡挂载到 `/sdcard`。在 `USB-DBG` 串口（115200 8N1）看到 `TF player ready` 和 `sd card mount to '/sdcard'` 后，用 MSH 命令选曲。固件只读曲目文件。
+把 `.mid`、`.vgm`、`.s98`、`.mmf`、`.wav`、`.mp3`、`.m4a` 或 `.flac` 文件复制到 FAT32 TF 卡，插入 ART-Pi2 的 TF 卡槽。板上的 SDMMC1 通过官方 BSP 自动把卡挂载到 `/sdcard`。在 `USB-DBG` 串口（115200 8N1）看到 `TF player ready` 和 `sd card mount to '/sdcard'` 后，用 MSH 命令选曲。固件只读曲目文件。
 
 ```text
 cd /sdcard/pal
@@ -26,6 +26,7 @@ music_play @1
 | --- | --- |
 | `.mid` / `.midi` | 标准 MIDI Type 0/1，最多 64 条轨道，PPQN 节拍、变速、程序变更、音量、声像、延音、弯音和第 10 通道的 MA-5 FM／波表鼓组。 |
 | `.vgm` | 支持 YM3526（OPL）、单颗或双颗 YM3812（OPL2）、单颗 YMF262（OPL3）、单颗 YM2203（OPN）及单颗 YM2608（OPNA，含 `0x81` 外部采样块的 ADPCM-B 播放）。由 YMU765 发声，按 VGM 的 44.1 kHz 时间基准播放一遍。 |
+| `.s98` | 支持未压缩的 S980、S981、S983，单芯片 YM2203、YM2608、YM3526、YM3812 或 YMF262。OPNA 支持寄存器上传的 ADPCM-B 采样。流式读取，按文件内的时基播放一遍。 |
 | `.mmf` | SMAF Handy Phone Standard 和 Mobile Standard 乐谱，支持压缩与非压缩 Mobile 序列。`win.mmf` 的 MA-5 VM35 FM 音色直接从文件装入、逐字节读回。旧代自定义音色及鼓组使用 ROM 音色。 |
 | `.wav` | RIFF/WAVE 单声道或双声道，支持 8/16/24/32 位整数 PCM、32 位浮点 PCM，以及相应的 WAVE_FORMAT_EXTENSIBLE。 |
 | `.mp3` | MPEG Layer III，支持单声道和双声道。 |
@@ -58,11 +59,17 @@ YM3526 沿用 OPL2 的 FM 和鼓组映射，并固定使用正弦波。双 YM381
 
 ### OPN 与 OPNA 硬件转译
 
+S98 可用 `music_play OPNA_DEMO.s98` 点播，也可用 `music_list`、`@序号` 或目录播放。S980、S981 及没有设备表的 S983 默认使用 7.9872 MHz YM2608。OPNA 的 FM、SSG 和节奏声部沿用 VGM 的硬件转译，ADPCM-B 采样经 STM32 解码后送入 YMU765 的 PCM 声部。播放在 S98 的结束命令处结束，便于目录连续播放。 [S98 格式参考](https://github.com/ValleyBell/libvgm/blob/master/player/s98player.cpp)
+
+RT-Thread 可用 Bootloader 已映射的 512 KiB PSRAM 作为备用堆，容纳完整的 256 KiB OPNA 采样 RAM 和播放缓冲。曲目若在开头集中上传采样，播放器先处理这一批写入，再启动播放时钟。
+
+验证用 TF 卡的 `/sdcard/s98-demo` 存有从 NAS 复制的 8 首原曲。当前 Flash 版可在重启后直接点播。 [Flash 点播日志](build/s98-flash-playback.log)
+
 当前 Flash 版可从 TF 卡点播单芯片 YM2203 和 YM2608 的 VGM。FM 和 SSG 由 MA-5 硬件发声。OPNA 的 RIM 边鼓从波表 RAM 播放 PC-98 YM2608 样本，其余五路节奏使用 MA-5 ROM 波表。对于 `OPNA_VGM` 中的 `.vgz`，先解包成 `.vgm`。 [转译范围、解包命令与验证](doc/OPN与OPNA寄存器转译.md) · [两首白发魔女曲目的边鼓对照](doc/OPN与OPNA寄存器转译.md#白发魔女-opna-边鼓音色修复)
 
 当前版加入《We Mustn't Be Defeated!》的 FM6 主鼓点补偿，保留《Feel So Good》的 10:11 倍频和《Lodi》的 13 倍载波补偿。SSG 继续使用 WVT，波表幅度从 ±101 降至 ±81（约 20%），共享噪声、方波门控和包络不变。 [FM6 主鼓试听与验证](doc/OPN与OPNA寄存器转译.md#we-mustnt-be-defeated-的-fm6-主鼓点) · [SSG](doc/OPN与OPNA寄存器转译.md#ssg-保留波表合成)
 
-当前 Flash 版支持 OPNA ADPCM-B，采用试听确认的 1.20 倍增益。STM32 解码 VGM 内嵌的 Delta-T 采样，经 MA-5 的两个 PCM 流声部播放，并与同一芯片合成的 FM、SSG 和节奏混音。已验证的《Misty Blue》曲集位于 `/sdcard/opna/misty-blue`。 [Misty Blue 用法与验证](doc/OPN与OPNA寄存器转译.md#misty-blue-与-adpcm-b)
+当前 Flash 版支持 OPNA ADPCM-B，采用试听确认的 1.20 倍增益。STM32 解码 VGM 或 S98 内嵌的 Delta-T 采样，经 MA-5 的两个 PCM 流声部播放，并与同一芯片合成的 FM、SSG 和节奏混音。已验证的《Misty Blue》曲集位于 `/sdcard/opna/misty-blue`。 [Misty Blue 用法与验证](doc/OPN与OPNA寄存器转译.md#misty-blue-与-adpcm-b)
 
 以 `03 Opening 2.vgm` 的分轨为参考，修正了 SSG 方波与噪声的门控，并分别校准 OPN 和 OPNA 的 FM 电平。 [实板测量与录音](doc/OPN与OPNA寄存器转译.md#opening-2-对照与-ssg-噪声修正)
 
@@ -87,7 +94,7 @@ ART-Pi2 版按 YMU765 的 `CLKI = 14.31 MHz` 校准。采样率按 `Fs = CLKI ×
 | 格式 | PLL1 / PLL2 读回（十六进制） | 推算采样率 |
 | --- | --- | ---: |
 | MID、MMF、WAV、MP3、M4A、FLAC | `0D/43` | 48,015.32 Hz |
-| VGM（OPL、OPL2、OPL3、OPN、OPNA） | `0C/40` | 49,687.50 Hz |
+| VGM、S98（OPL、OPL2、OPL3、OPN、OPNA） | `0C/40` | 49,687.50 Hz |
 
 FM 音高和波表鼓速率按实际采样率补偿。MID 和 MMF 起播前设置 FM16 与波表并用模式（`SYNTH_MODE=0x00`），把 `WT_VOL` 设为 `0x78`，并读回这两个寄存器。VGM 的硬件采样率接近标准时钟下 OPL2 和 OPL3 的 49,715.90 Hz。音高使用文件头里的芯片时钟和对应分频，YM3526 和 YM3812 除以 72，YMF262 除以 288。YM2203／YM2608 的分频随 VGM 的预分频选择调整。OPNA ADPCM-B 的 PCM 流按 VGM 硬件采样率的一半运行，约 24.844 kHz。
 
@@ -129,7 +136,20 @@ FM 音高和波表鼓速率按实际采样率补偿。MID 和 MMF 起播前设�
 
 ## 当前 Flash 版
 
-2026-12-11 烧录试听确认的 FM6 主鼓修正版。当前版加入《We Mustn't Be Defeated!》的 FM6 主鼓点补偿，保留《Feel So Good》的 10:11 倍频和《Lodi》的 13 倍载波补偿。SSG 继续使用 WVT，波表幅度从 ±101 降至 ±81（约 20%），共享噪声、方波门控和包络不变。 《Badot》和《Another Story of Heroes》的 TOM 及 ADPCM-B 1.20 倍增益保持原样。 [补偿说明与试听](doc/OPN与OPNA寄存器转译.md#we-mustnt-be-defeated-的-fm6-主鼓点) · [构建日志](build/opna-defeated-fm6-build.log)
+2026-12-12 烧录试听确认的 S98 版。TF 卡可直接播放未压缩的 S980、S981 和 S983。OPNA 的 ADPCM-B 采样经寄存器上传，板载 PSRAM 为大采样库提供备用堆。 [构建日志](build/s98-build.log)
+
+| 项目 | 记录 |
+| --- | --- |
+| 已烧录镜像大小 | 388,160 字节 |
+| SHA-256 | `1cb04e631f8daa241b5b23e5410f40348f6bcf5811ebc52491b712755298e59b` |
+| 烧录与读回 | 写入 `0x70000000–0x7005FFFF` 六个应用扇区。复位后逐字节读回一致，内部 Bootloader 和后续扇区与备份一致。 |
+| 重启与 TF 卡 | 从 `VTOR=0x70000000` 启动，完整播放 `Sample_05 (OPNA+ADPCM).s98`。时长 238.680 秒，共 422,510 次写入，输出 49,688 Hz，YMU765 通信错误为 0，播完回到待机。 [Flash 点播日志](build/s98-flash-playback.log) |
+
+已烧录镜像与烧录前备份（本地归档） · [烧录读回日志](build/s98-flash-program.log) · [SRAM 实板回归](build/s98-board-test.log)
+
+### 2026-12-11 FM6 主鼓版
+
+2026-12-11 烧录试听确认的 FM6 主鼓修正版。该版加入《We Mustn't Be Defeated!》的 FM6 主鼓点补偿，保留《Feel So Good》的 10:11 倍频和《Lodi》的 13 倍载波补偿。SSG 继续使用 WVT，波表幅度从 ±101 降至 ±81（约 20%），共享噪声、方波门控和包络不变。 《Badot》和《Another Story of Heroes》的 TOM 及 ADPCM-B 1.20 倍增益保持原样。 [补偿说明与试听](doc/OPN与OPNA寄存器转译.md#we-mustnt-be-defeated-的-fm6-主鼓点) · [构建日志](build/opna-defeated-fm6-build.log)
 
 | 项目 | 记录 |
 | --- | --- |
@@ -275,6 +295,7 @@ FM 音高和波表鼓速率按实际采样率补偿。MID 和 MMF 起播前设�
 | MID、MMF | 早期版本从 TF 卡试播 `ring0136.MID`、从 RAM 试播 `win.mmf`，芯片通信错误均为 0，单击测试的 6 次波表起音均读回匹配。2026-12-10 用《北国之春》验证了修正后的 FM 和波表鼓点。 [《北国之春》实板验证](#北国之春实板验证) |
 | OPL2 VGM | 从 TF 卡完整播放 `MUSIC_03.vgm`，3.185 秒内执行 667 次寄存器写入，芯片通信错误为 0。 |
 | OPL3 VGM | 从 TF 卡完整播放 280,580 字节的测试曲，执行 77 次寄存器写入，芯片通信错误为 0。实板读回确认 18 个二算子声部中的末两个声部、左右声像、两组寄存器的四种四算子设置及 FM/WT 鼓组触发。缺少结束命令的 OPL3 测试文件被判为无效。实际音色和左右分离度尚未试听。 |
+| S98 | 从 TF 卡完整播放 `OPNA_DEMO.s98`（69.133 秒、36,240 次寄存器写入）和 `Sample_05 (OPNA+ADPCM).s98`（238.680 秒、422,510 次写入），均为零缓冲欠载、零芯片通信错误。曲目列表、编号选曲、下一曲和停播通过。8 首 NAS 原曲均通过 PC 仿真，6 首含 ADPCM-B 的双声道 PCM 校验值均与等价 VGM 采样块一致。 |
 | 文件夹与下一曲 | 在 `/sdcard` 列表后执行 `cd pal`，`music_play @1` 从该目录的 `MUSIC_01.vgm` 开始。调试器将 PC13 拉低 380 ms 模拟按键，只切换一次。`music_play .`、`music_next` 和 `music_stop` 均已验证。 |
 | 384 kHz WAV | 从 TF 卡完整播完 12 秒 32 位浮点双声道和 4 秒 24 位整数双声道，均转换为约 48,015 Hz 的 16 位 PCM，无缓冲欠载，芯片通信错误为 0。浮点双声道播放中执行 `music_stop` 通过。芯片 PCM 缓冲读回验证了左右声道独立，36 kHz 测试分量的混叠受到抑制。 |
 | 新增数字音频格式 | 从 TF 卡完整播完 44.1 kHz MP3、48 kHz AAC-LC M4A 和 96 kHz FLAC 双声道样例，三者均转换为约 48,015 Hz 输出，芯片通信错误为 0。384 kHz WAV 和 OPL2 VGM 回归试播通过。 |

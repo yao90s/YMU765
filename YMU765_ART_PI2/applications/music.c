@@ -148,6 +148,7 @@ music_result_t music_play(const uint8_t *data, size_t size, music_player_t *play
 {
     if (size < 8) { return MUSIC_INVALID; }
     if (memcmp(data, "Vgm ", 4) == 0) { return music_play_vgm(data, size, player); }
+    if (memcmp(data, "S98", 3) == 0) { return music_play_s98(data, size, player); }
     const bool midi = memcmp(data, "MThd", 4) == 0;
     const bool mmf = memcmp(data, "MMMD", 4) == 0;
     if (!midi && !mmf) { return MUSIC_UNSUPPORTED; }

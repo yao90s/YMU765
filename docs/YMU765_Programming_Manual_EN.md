@@ -340,7 +340,7 @@ Poll status bit 3 for delayed-write FIFO full and give FIFO waits a timeout in n
 
 ## 8 OPL, OPN, and OPNA translation
 
-The VGM player schedules 44,100 VGM timing samples per second. The STM32 translates source register writes and drives the MA-5 FM, ordinary WT, and PCM stream engines. Keep VGM time, the source chip clock, and the MA-5 output sample rate separate when porting.
+VGM uses a 44.1 kHz timebase. S98 waits use the file header timebase and convert to the same scheduler units. The STM32 translates register writes for the MA-5 FM, ordinary WT, and PCM streams.
 
 | Source | Implementation on MA-5 |
 | --- | --- |
@@ -348,11 +348,11 @@ The VGM player schedules 44,100 VGM timing samples per second. The STM32 transla
 | YM2203 / YM2608 FM | Map registers to FM slots. Algorithm 6 corrects the [10:11 pair](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#feel-so-good-的-fm-鼓音补偿) and [13× carrier](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#lodi-的-fm-载波倍频补偿). The [FM6 snare pair](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md#we-mustnt-be-defeated-的-fm6-主鼓点) uses its own slot. |
 | OPN / OPNA SSG | WVT keeps square-wave and noise gating. PCM8 amplitude drops from ±101 to ±81. |
 | OPNA six-part rhythm | Use a RAM sample for the rim shot and ROM wavetables for the other five voices. |
-| OPNA ADPCM-B | Load YM2608 samples from VGM `0x81` data blocks. The STM32 emulates the Delta-T playback registers, decodes the samples, and feeds PCM16 to the MA-5 left and right streams. |
+| OPNA ADPCM-B | Load YM2608 samples from VGM `0x81` data blocks or S98 register writes. The STM32 decodes Delta-T and feeds PCM16 to the MA-5 left and right streams. |
 
-For *Misty Blue*, the MCU maintains a sparse 256 KiB source sample address space. The MA-5 descriptors start at `0x57E0`. Two 512-frame PCM16 rings start at `0x5800` and occupy 2 KiB in total. Refill each side in 128-frame batches. Half-speed playback at `0x1000` gives about 24.844 kHz. Feedback from the two stream read pointers adjusts VGM event timing and reduces drift between PCM and FM during long tracks.
+For OPNA ADPCM-B, the MCU maintains a sparse 256 KiB source sample address space. The MA-5 descriptors start at `0x57E0`. Two 512-frame PCM16 rings start at `0x5800` and occupy 2 KiB in total. Refill each side in 128-frame batches. Half-speed playback at `0x1000` gives about 24.844 kHz. Feedback from the two stream read pointers adjusts register event timing and reduces drift between PCM and FM during long tracks.
 
-The current Flash firmware multiplies decoded ADPCM-B amplitude by `1.20` (about `+1.58 dB`). This gain applies only to the PCM output of OPNA ADPCM-B. Yamaha also documents native MA-5 ADPCM playback. Its packet format remains unverified here. The current OPNA path covers YM2608 playback from external sample memory. Direct CPU data feed, recording, and external RAM writes are outside its scope. [OPN/OPNA translation and limits](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md) · [OPL percussion](../YMU765_ART_PI2/doc/OPL鼓通道转译修改建议.md) · [Current Flash validation](../YMU765_ART_PI2/README.md#当前-flash-版)
+The current Flash firmware multiplies decoded ADPCM-B amplitude by `1.20` (about `+1.58 dB`). This gain applies only to the PCM output of OPNA ADPCM-B. Yamaha also documents native MA-5 ADPCM playback. Its packet format remains unverified here. S98 can write to YM2608 sample RAM. Direct CPU feed and recording remain outside the verified scope. [OPN/OPNA translation and limits](../YMU765_ART_PI2/doc/OPN与OPNA寄存器转译.md) · [OPL percussion](../YMU765_ART_PI2/doc/OPL鼓通道转译修改建议.md) · [Current Flash validation](../YMU765_ART_PI2/README.md#当前-flash-版)
 
 ## 9 Board bring-up and troubleshooting
 
@@ -378,7 +378,7 @@ The current Flash firmware multiplies decoded ADPCM-B amplitude by `1.20` (about
 | --- | --- |
 | Bus protocol and FM/PCM packets | [F407 host-side self-test](D500_YMU765_逆向分析报告.md#81-stm32f407-实机记录) checks soft reset, instant read, C4 key-on, RAM descriptors, and PCM start packets. |
 | F407 hardware bring-up, ROM piano, and MIDI/MMF | [F407 hardware results](D500_YMU765_逆向分析报告.md#81-stm32f407-实机记录) record PLL, pan, and custom patch readbacks and listening tests. |
-| ART-Pi2 PCM and OPNA | [PCM troubleshooting](../YMU765_ART_PI2/README.md#pcm-播放挂起排查). On 2026-12-11, *We Mustn't Be Defeated!* played for 115.811 seconds from microSD with zero YMU765 errors. [Flash playback log](../YMU765_ART_PI2/build/opna-defeated-fm6-flash-playback.log) |
+| ART-Pi2 PCM and OPNA | [PCM troubleshooting](../YMU765_ART_PI2/README.md#pcm-播放挂起排查). On 2026-12-12, `Sample_05` with ADPCM-B played for 238.680 seconds from microSD with zero YMU765 errors. [Flash playback log](../YMU765_ART_PI2/build/s98-flash-playback.log) |
 | AL and HV | [SRAM test firmware, captures, and recordings](../YMU765_ART_PI2/doc/AL与HV实板验证.md). |
 
 Open questions include whether RAM at `0x6000` and above is independently addressable, the clearing rules for every bank and interrupt flag, native ADPCM packet formats, hardware control of LED and MTR, the complete AL and HV bit layouts, and the D500's actual PLL settings at 26 MHz.
